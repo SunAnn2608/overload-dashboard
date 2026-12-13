@@ -319,7 +319,7 @@ footer{padding:10px 2.27% 17px}
  .mast-copy{margin-top:-4.8dvh}
  .masthead h1{font-size:min(3.55vw,5.7dvh);line-height:1;margin:0}
  .subtitle{font-size:clamp(14px,1.14vw,26px);line-height:1.2}
- .character{right:.45vw;top:-6.7dvh;bottom:auto;width:min(12.1vw,21.2dvh);height:min(13.1vw,22.9dvh)}
+ .character{right:.45vw;top:-5.75dvh;bottom:auto;width:min(12.1vw,21.2dvh);height:min(13.1vw,22.9dvh)}
  .tabs,.dashboard .reset{margin-right:min(11.5vw,20dvh)}
  .subtitle,.note,.source-body,.hint,.muted{text-wrap:pretty}
  main{padding:0 var(--pad);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--gap);min-height:0}
