@@ -63,11 +63,11 @@ function groupedBars(s,labels,sets,max,options={}){
  let x0=45,x1=525,y0=16,y1=138;grid(s,max,x0,x1,y0,y1);let step=(x1-x0)/labels.length;
  labels.forEach((lab,i)=>{let center=x0+(i+.5)*step;txt(s,center,163,lab,'middle');sets.forEach((set,j)=>{let n=set.values[i],h=n/max*(y1-y0),bw=Math.min(35,step*.76/sets.length),x=center-(sets.length*bw)/2+j*bw+1;
  let e=rect(s,x,y1-h,bw-2,h,set.color,{rx:1,'data-motion':'bar:'+i+':'+set.color+':'+sets.slice(0,j).filter(v=>v.color===set.color).length});if(n>0&&set.action)mark(e,`${set.name} · ${lab}: ${format(n)}`,()=>set.action(i),set.dim||false,set.selected||false);else if(n>0)tooltip(e,`${set.name} · ${lab}: ${format(n)}`);
- if(options.labels&&n>0)txt(s,x+(bw-2)/2,y1-h-6,n,'middle',{'font-size':9});})});if(options.axis)txt(s,285,185,options.axis,'middle');
+ if(options.labels&&n>0)txt(s,x+(bw-2)/2,y1-h-6,n,'middle',{'data-value':'','font-size':9});})});if(options.axis)txt(s,285,185,options.axis,'middle');
 }
 function horizontal(s,items,max){
  const x=items.some(r=>r.label.length>16)?190:120,w=510-x,step=142/items.length;
- items.forEach((r,i)=>{let y=9+i*step;txt(s,x-8,y+13,r.label,'end');let p=x;for(const v of r.values){let ww=v.n/max*w;let e=rect(s,p,y,ww,Math.min(22,step-4),v.color);if(v.n>0){if(v.action)mark(e,v.tip,v.action,!!v.dim,!!v.selected);else tooltip(e,v.tip);if(ww>22)txt(s,p+ww/2,y+15,v.n,'middle',{'font-weight':600,fill:'#0d0d0d'})}p+=ww;}});
+ items.forEach((r,i)=>{let y=9+i*step;txt(s,x-8,y+13,r.label,'end');let p=x;for(const v of r.values){let ww=v.n/max*w;let e=rect(s,p,y,ww,Math.min(22,step-4),v.color,{'data-row':i,'data-origin':x});if(v.n>0){if(v.action)mark(e,v.tip,v.action,!!v.dim,!!v.selected);else tooltip(e,v.tip);if(ww>22)txt(s,p+ww/2,y+15,v.n,'middle',{'data-value':'','font-weight':400,fill:'#0d0d0d'})}p+=ww;}});
  for(let k=0;k<=4;k++)txt(s,x+w*k/4,168,format(max*k/4),'middle');line(s,x,154,x+w,154);
 }
 function own(){
@@ -129,7 +129,7 @@ function student(){
  distribution(s,base,active,'stress',nums,'Стресс (баллы)');
  s=panel('Нагрузка, отдых и стресс','В ячейке указаны медиана стресса и число ответов');
  const hx=152,hy=4,cw=74,ch=27;
- for(let x of nums)for(let y of nums){let rows=active.filter(r=>r.overload===x&&r.rest_difficulty===y),n=count(rows),v=weightedMedian(rows,'stress'),all=count(base.filter(r=>r.overload===x&&r.rest_difficulty===y));let e=rect(s,hx+(x-1)*cw,hy+(5-y)*ch,cw-2,ch-2,all?heatColor(v):P.gray);if(all)mark(e,`Нагрузка ${x}, трудности отдыха ${y}: медиана стресса ${num(v)}, n=${n} из ${all}`,()=>setPick({overload:x,rest_difficulty:y},`нагрузка ${x}, трудности отдыха ${y}`),false,!!S.pick&&n===all&&n>0);txt(s,hx+(x-.5)*cw,hy+(5-y)*ch+16,n?num(v)+' · '+n:'—','middle',{'pointer-events':'none','font-size':9});}
+ for(let x of nums)for(let y of nums){let rows=active.filter(r=>r.overload===x&&r.rest_difficulty===y),n=count(rows),v=weightedMedian(rows,'stress'),all=count(base.filter(r=>r.overload===x&&r.rest_difficulty===y));let e=rect(s,hx+(x-1)*cw,hy+(5-y)*ch,cw-2,ch-2,all?heatColor(v):P.gray,{'data-cell':x+4-y});if(all)mark(e,`Нагрузка ${x}, трудности отдыха ${y}: медиана стресса ${num(v)}, n=${n} из ${all}`,()=>setPick({overload:x,rest_difficulty:y},`нагрузка ${x}, трудности отдыха ${y}`),false,!!S.pick&&n===all&&n>0);txt(s,hx+(x-.5)*cw,hy+(5-y)*ch+16,n?num(v)+' · '+n:'—','middle',{'pointer-events':'none','data-value':'','font-size':9});}
  nums.forEach(v=>{txt(s,hx+(v-.5)*cw,163,v,'middle');txt(s,hx-8,hy+(5-v)*ch+16,v,'end')});txt(s,3,17,'Трудности отдыха');txt(s,337,185,'Учебная нагрузка (баллы)','middle');txt(s,3,78,'Стресс');rect(s,8,90,110,12,P.orange);nums.forEach((v,i)=>txt(s,8+i*110/4,128,v,'middle'));
  s=panel('Сон и восстановление','Число ответов по шкале 1–5',S.pick?[['В фильтре',P.gray],['Отдых',P.orange],['Сон',P.purple]]:[['Отдых',P.orange],['Сон',P.purple]]);
  let m=Math.max(4,...nums.map(v=>count(base.filter(r=>r.rest_difficulty===v))),...nums.map(v=>count(base.filter(r=>r.sleep_difficulty===v))));m=Math.ceil(m/4)*4;
@@ -234,9 +234,9 @@ function fitPlots(){
    if(!desktop.matches){node.removeAttribute('transform'); node.style.fontSize=''; continue}
    const circle=node.tagName==='circle';
    const x=+node.getAttribute(circle?'cx':'x'), y=+node.getAttribute(circle?'cy':'y');
-   const scale=circle?Math.min(sx,sy):px/13;
+   const scale=circle?Math.min(sx,sy):px/14;
    const baseline=(!circle && y===185)?194:y;
-   if(!circle) node.style.fontSize=(y===185||y===17)?'17px':'13px';
+   if(!circle) node.style.fontSize=(y===185||y===17)?'17px':'14px';
    node.setAttribute('transform', 'translate('+x+' '+baseline+') scale('+scale/sx+' '+scale/sy+') translate('+(-x)+' '+(-y)+')');
   }
  }
@@ -250,21 +250,68 @@ document.addEventListener('click',e=>{
 });
 
 
+// Animate each series only on entry. Filter changes use animateUpdate instead.
+function animateEntry(){
+ const easing='cubic-bezier(.2,.7,.25,1)';
+ for(const [index,svg] of [...document.querySelectorAll('.panel svg')].entries()){
+  const start=75+index*45;
+  for(const el of svg.querySelectorAll('rect[data-motion], [data-row], circle, [data-cell]')){
+   let delay=start, frames;
+   if(el.tagName==='circle'){
+    delay+=Number(el.getAttribute('cx'))*.23+(150-Number(el.getAttribute('cy')))*.65;
+    frames=[{r:'0px'},{r:el.getAttribute('r')+'px'}];
+   }else if(el.hasAttribute('data-row')){
+    delay+=Number(el.dataset.row)*55;
+    frames=[{x:el.dataset.origin+'px',width:'0px'},
+            {x:el.getAttribute('x')+'px',width:el.getAttribute('width')+'px'}];
+   }else if(el.hasAttribute('data-cell')){
+    delay+=Number(el.dataset.cell)*35;
+    el.style.transformBox='fill-box';
+    el.style.transformOrigin='center';
+    frames=[{opacity:0,transform:'scale(.72)'},{opacity:1,transform:'scale(1)'}];
+   }else{
+    delay+=Number(el.dataset.motion.split(':')[1])*43;
+    const y=Number(el.getAttribute('y')), height=Number(el.getAttribute('height'));
+    frames=[{y:(y+height)+'px',height:'0px'},{y:y+'px',height:height+'px'}];
+   }
+   el.animate(frames,{duration:560,delay,easing,fill:'backwards'});
+  }
+  for(const value of svg.querySelectorAll('[data-value]')){
+   value.animate([{opacity:0},{opacity:1}],{duration:210,delay:start+475,fill:'backwards'});
+  }
+ }
+}
+
+// Keep short Russian function words with the words that follow them.
+function keepWordsTogether(root){
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const words=/(?<![\p{L}\p{N}])(а|без|в|во|для|до|за|и|из|или|к|ко|на|над|не|ни|но|о|об|от|по|под|при|про|с|со|у|что|чтобы|как|если|между|через|из-за|перед|после|вместо|либо|хотя|также|пока) /giu;
+ for(let node; (node=walker.nextNode()); ){
+  if(node.parentElement.closest('svg,select,script,style')) continue;
+  const text=node.nodeValue.replace(words,'$1\u00a0');
+  if(text!==node.nodeValue) node.nodeValue=text;
+ }
+}
+
 function render(){
- const motion=lastSource && Element.prototype.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
- const before=motion?motionState():null;
+ const motion=Element.prototype.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const entering=lastSource!==S.source;
+ const before=motion&&!entering?motionState():null;
  const values=motion?Array.from(document.querySelectorAll('.stat-info,.stat-quantity'),el=>el.textContent):[];
 
  tip.hidden=true;$('#charts').replaceChildren();$('#filters').replaceChildren();
  const [title,desc]=about[S.source];$('#section-title').textContent=title;$('#section-description').textContent=desc;
  document.querySelectorAll('.tab').forEach(t=>{let on=t.dataset.source===S.source;t.classList.toggle('active',on);t.setAttribute('aria-pressed',String(on))});
  ({own,student,osmi,compare}[S.source])();
+ keepWordsTogether($('.dashboard'));
  fitPlots();
  $('.dashboard').classList.toggle('entering',lastSource!==S.source);
- if(motion)animateUpdate(before,values);
+ if(motion && lastSource)animateUpdate(before,values);
+ if(motion && entering)animateEntry();
  lastSource=S.source;
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.source=b.dataset.source;S.pick=null;render()});
 $('#reset').onclick=()=>{S.wave='all';S.type='all';S.year='all';S.topic='stress';S.pick=null;render()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sources.open){sources.open=false;return}S.pick=null;S.wave='all';render()}});
+keepWordsTogether($('.sources'));
 render();
