@@ -1,0 +1,6 @@
+*.xlsx
+dashboard_*.csv
+own_interviews.csv
+own_evidence.csv
+__pycache__/
+.DS_Store
