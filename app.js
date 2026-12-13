@@ -17,7 +17,7 @@ const num=n=>n===null||Number.isNaN(n)?'—':format(n);
 const studentTypes={'Eustress (Positive Stress)':'Эустресс','Distress (Negative Stress)':'Дистресс','No Stress':'Нет стресса'};
 const mental={'Yes':'Да','No':'Нет','Possibly':'Возможно',"Don't Know":'Не знаю'};
 const interference={'Never':'Никогда','Rarely':'Редко','Sometimes':'Иногда','Often':'Часто','Not applicable to me':'Не применимо'};
-const about={own:['Собственные данные','Две волны проблемных интервью · 40 записей, не 40 уникальных людей'],student:['Студенческая аудитория','Student Stress Monitoring · шкалы 1–5, 843 записи'],osmi:['Профессиональная среда','OSMI 2017–2021 · 1 463 записи с подтверждённой IT-ролью'],compare:['Валидация результатов исследования','Сверка закономерностей с внешними данными · разные инструменты измерения, шкалы не объединяются']};
+const about={own:['Собственные данные','Две волны, 40 интервью. Некоторые участники могли отвечать дважды.'],student:['Студенческая аудитория','Student Stress Monitoring · шкалы 1–5, 843 записи'],osmi:['Профессиональная среда','OSMI 2017–2021 · 1 463 записи с подтверждённой IT-ролью'],compare:['Валидация результатов исследования','Сопоставление источников с разными шкалами']};
 const tip=$('#tooltip');
 function tooltip(el,text){
   function show(e){tip.textContent=text;tip.hidden=false;let r=el.getBoundingClientRect();const x=e.clientX||r.left+r.width/2,y=e.clientY||r.top;tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,x+12))+'px';tip.style.top=Math.max(6,Math.min(innerHeight-tip.offsetHeight-6,y+12))+'px'}
@@ -60,15 +60,15 @@ function stats(items){
 }
 function grid(s,max,x0=45,x1=525,y0=15,y1=157){for(let i=0;i<=4;i++){let y=y1-(y1-y0)*i/4;line(s,x0,y,x1,y,'gridline');txt(s,x0-6,y+3,format(max*i/4),'end')}line(s,x0,y1,x1,y1)}
 function groupedBars(s,labels,sets,max,options={}){
- let x0=45,x1=525,y0=13,y1=151;grid(s,max,x0,x1,y0,y1);let step=(x1-x0)/labels.length;
- labels.forEach((lab,i)=>{let center=x0+(i+.5)*step;txt(s,center,167,lab,'middle');sets.forEach((set,j)=>{let n=set.values[i],h=n/max*(y1-y0),bw=Math.min(35,step*.76/sets.length),x=center-(sets.length*bw)/2+j*bw+1;
+ let x0=45,x1=525,y0=16,y1=138;grid(s,max,x0,x1,y0,y1);let step=(x1-x0)/labels.length;
+ labels.forEach((lab,i)=>{let center=x0+(i+.5)*step;txt(s,center,163,lab,'middle');sets.forEach((set,j)=>{let n=set.values[i],h=n/max*(y1-y0),bw=Math.min(35,step*.76/sets.length),x=center-(sets.length*bw)/2+j*bw+1;
  let e=rect(s,x,y1-h,bw-2,h,set.color,{rx:1,'data-motion':'bar:'+i+':'+set.color+':'+sets.slice(0,j).filter(v=>v.color===set.color).length});if(n>0&&set.action)mark(e,`${set.name} · ${lab}: ${format(n)}`,()=>set.action(i),set.dim||false,set.selected||false);else if(n>0)tooltip(e,`${set.name} · ${lab}: ${format(n)}`);
- if(options.labels&&n>0)txt(s,x+(bw-2)/2,y1-h-4,n,'middle',{'font-size':9});})});if(options.axis)txt(s,285,185,options.axis,'middle');
+ if(options.labels&&n>0)txt(s,x+(bw-2)/2,y1-h-6,n,'middle',{'font-size':9});})});if(options.axis)txt(s,285,185,options.axis,'middle');
 }
 function horizontal(s,items,max){
- const x=175,w=335,step=142/items.length;
- items.forEach((r,i)=>{let y=9+i*step;txt(s,x-8,y+13,r.label,'end');let p=x;for(const v of r.values){let ww=v.n/max*w;let e=rect(s,p,y,ww,Math.min(14,step-4),v.color);if(v.n>0){if(v.action)mark(e,v.tip,v.action,!!v.dim,!!v.selected);else tooltip(e,v.tip);if(ww>22)txt(s,p+ww/2,y+10,v.n,'middle',{'font-weight':600,fill:'#0d0d0d'})}p+=ww;}});
- for(let k=0;k<=4;k++)txt(s,x+w*k/4,168,format(max*k/4),'middle');line(s,x,154,x+w,154);txt(s,x+w/2,185,'Количество записей','middle');
+ const x=items.some(r=>r.label.length>16)?190:120,w=510-x,step=142/items.length;
+ items.forEach((r,i)=>{let y=9+i*step;txt(s,x-8,y+13,r.label,'end');let p=x;for(const v of r.values){let ww=v.n/max*w;let e=rect(s,p,y,ww,Math.min(22,step-4),v.color);if(v.n>0){if(v.action)mark(e,v.tip,v.action,!!v.dim,!!v.selected);else tooltip(e,v.tip);if(ww>22)txt(s,p+ww/2,y+15,v.n,'middle',{'font-weight':600,fill:'#0d0d0d'})}p+=ww;}});
+ for(let k=0;k<=4;k++)txt(s,x+w*k/4,168,format(max*k/4),'middle');line(s,x,154,x+w,154);
 }
 function own(){
  filter('wave','Волна',[['all','Обе волны'],['1','Ноябрь–декабрь'],['2','Февраль–март']],S.wave,v=>S.wave=v);
@@ -80,16 +80,16 @@ function own(){
  let dim=w=>S.wave!=='all'&&S.wave!==String(w),sel=w=>S.wave===String(w);
  let waveSets=fn=>waves.map((w,j)=>({name:'Волна '+w.wave,color:[P.orange,P.purple][j],values:fn(w),dim:dim(w.wave),selected:sel(w.wave),action:()=>selectWave(w.wave)}));
  let f=['sleep_disruption','concentration_decline','rest_interrupted','stress_or_tension','recovery_practices_used'];
- let s=panel('Проявления перегрузки','Количество интервью с явно зафиксированным признаком',legend);
+ let s=panel('Проявления перегрузки','Число интервью с упоминанием признака',legend);
  groupedBars(s,['Сон','Концентрация','Отдых','Стресс','Восстановление'],waveSets(w=>f.map(k=>w.features[k][0])),20,{labels:true});
  s=panel('Возрастная структура','Число интервью по возрастным интервалам, лет',legend);
  groupedBars(s,D.own.ageLabels,waveSets(w=>w.ages),20,{labels:true});
- s=panel('Стресс и прерывание отдыха','Да / нет / не зафиксировано · по волнам',[['Есть',P.green],['Нет',P.purple],['Не зафиксировано',P.gray]]);
+ s=panel('Стресс и прерывание отдыха','Количество интервью по волнам',[['Есть',P.green],['Нет',P.purple],['Не зафиксировано',P.gray]]);
  horizontal(s,["stress_or_tension","rest_interrupted"].flatMap((key,i)=>waves.map(w=>({label:(i===0?'Стресс':'Отдых')+' · В'+w.wave,values:w.features[key].map((n,j)=>({n,color:[P.green,P.purple,P.gray][j],tip:`Волна ${w.wave} · ${['Есть','Нет','Не зафиксировано'][j]}: ${n}`,action:()=>selectWave(w.wave),dim:dim(w.wave),selected:sel(w.wave)}))}))),20);
- s=panel('Планирование и восстановление','Регулярные паузы спрашивались только во второй волне',[['Есть',P.green],['Нет',P.purple],['Не зафиксировано',P.gray]]);
+ s=panel('Планирование и восстановление','О регулярных паузах спрашивали только во второй волне',[['Есть',P.green],['Нет',P.purple],['Не зафиксировано',P.gray]]);
  let items=waves.map(w=>({label:'Способы · В'+w.wave,values:w.features.recovery_practices_used.map((n,j)=>({n,color:[P.green,P.purple,P.gray][j],tip:`Волна ${w.wave} · ${['Есть','Нет','Не зафиксировано'][j]}: ${n}`,action:()=>selectWave(w.wave),dim:dim(w.wave),selected:sel(w.wave)}))}));
  let w=waves[1];items.push({label:'Паузы · В2',values:w.features.regular_planned_breaks.map((n,j)=>({n,color:[P.green,P.purple,P.gray][j],tip:`Паузы · ${['Есть','Нет','Не зафиксировано'][j]}: ${n}`,action:()=>selectWave(2),dim:dim(2),selected:sel(2)}))});horizontal(s,items,20);
- $('#hint').textContent='Кодировка предварительная. Пропущенная информация не равна отсутствию признака. Данные опубликованы только в агрегированном виде.';
+ $('#hint').textContent='Пропуск не означает отсутствие признака. В открытом доступе только сводные данные по волнам.';
 }
 function series(base,active,key,domain,color,action,name=''){
  const values=rows=>domain.map(v=>count(rows.filter(r=>r[key]===v)));
@@ -110,11 +110,11 @@ function student(){
  let base=D.student.filter(r=>S.type==='all'||r.stress_type===S.type),active=activeRows(base);
  stats([[S.pick?'Выделено':'Всего',format(count(active)),'из '+format(count(base))+' после фильтра','записей'],['Средний стресс',num(avg(active,'stress'))+'/5','выбранные записи','баллов'],['Средняя нагрузка',num(avg(active,'overload'))+'/5','выбранные записи','баллов']]);
  $('#selection').textContent=S.pick?'Выделение: '+S.pick.label+' · на остальных графиках выделены соответствующие записи':'Нажмите на пузырёк, столбец или ячейку карты для перекрёстного выделения';
- let s=panel('Нагрузка и стресс','Размер точки — число пар ответов.');
- const x0=75,x1=512,y0=14,y1=150,dx=(x1-x0)/5,dy=(y1-y0)/5;
- for(let v of nums){let xc=x0+(v-.5)*dx,yc=y1-(v-.5)*dy;txt(s,xc,168,v,'middle');txt(s,x0-9,yc+3,v,'end');line(s,x0,yc,x1,yc,'gridline');line(s,xc,y0,xc,y1,'gridline')}
+ let s=panel('Нагрузка и стресс','Площадь круга отражает число совпавших ответов');
+ const x0=112,x1=512,y0=10,y1=138,dx=(x1-x0)/5,dy=(y1-y0)/5;
+ for(let v of nums){let xc=x0+(v-.5)*dx,yc=y1-(v-.5)*dy;txt(s,xc,163,v,'middle');txt(s,x0-9,yc+3,v,'end');line(s,x0,yc,x1,yc,'gridline');line(s,xc,y0,xc,y1,'gridline')}
  line(s,x0,y0,x0,y1);line(s,x0,y1,x1,y1);
- txt(s,(x0+x1)/2,185,'Учебная нагрузка (1–5)','middle');txt(s,5,10,'Стресс (1–5)');
+ txt(s,(x0+x1)/2,185,'Учебная нагрузка (1–5)','middle');txt(s,3,17,'Стресс (1–5)');
  // Area (not diameter) is proportional to the count; use the full sample as a stable scale.
  const maxN=Math.max(...nums.flatMap(x=>nums.map(y=>count(D.student.filter(r=>r.overload===x&&r.stress===y)))));
  const radius=n=>Math.sqrt(n/maxN)*12;
@@ -127,11 +127,11 @@ function student(){
  }
  s=panel('Распределение стресса','Число ответов по шкале 1–5',selectionLegend(P.purple));
  distribution(s,base,active,'stress',nums,'Стресс (баллы)');
- s=panel('Нагрузка, отдых и стресс','Цвет — медиана стресса; в ячейке — количество записей');
- const hx=155,hy=10,cw=65,ch=25;
+ s=panel('Нагрузка, отдых и стресс','В ячейке указаны медиана стресса и число ответов');
+ const hx=152,hy=4,cw=74,ch=27;
  for(let x of nums)for(let y of nums){let rows=active.filter(r=>r.overload===x&&r.rest_difficulty===y),n=count(rows),v=weightedMedian(rows,'stress'),all=count(base.filter(r=>r.overload===x&&r.rest_difficulty===y));let e=rect(s,hx+(x-1)*cw,hy+(5-y)*ch,cw-2,ch-2,all?heatColor(v):P.gray);if(all)mark(e,`Нагрузка ${x}, трудности отдыха ${y}: медиана стресса ${num(v)}, n=${n} из ${all}`,()=>setPick({overload:x,rest_difficulty:y},`нагрузка ${x}, трудности отдыха ${y}`),false,!!S.pick&&n===all&&n>0);txt(s,hx+(x-.5)*cw,hy+(5-y)*ch+16,n?num(v)+' · '+n:'—','middle',{'pointer-events':'none','font-size':9});}
- nums.forEach(v=>{txt(s,hx+(v-.5)*cw,150,v,'middle');txt(s,hx-8,hy+(5-v)*ch+16,v,'end')});txt(s,3,11,'Трудности отдыха');txt(s,317,166,'Учебная нагрузка (баллы)','middle');rect(s,155,174,325,7,P.orange);nums.forEach((v,i)=>txt(s,155+i*325/4,189,v,'middle',{'font-size':8}));
- s=panel('Сон и восстановление','Число ответов по шкале 1–5',S.pick?[['В фильтре',P.gray],['Отдых (выделено)',P.orange],['Сон (выделено)',P.purple]]:[['Отдых',P.orange],['Сон',P.purple]]);
+ nums.forEach(v=>{txt(s,hx+(v-.5)*cw,163,v,'middle');txt(s,hx-8,hy+(5-v)*ch+16,v,'end')});txt(s,3,17,'Трудности отдыха');txt(s,337,185,'Учебная нагрузка (баллы)','middle');txt(s,3,78,'Стресс');rect(s,8,90,110,12,P.orange);nums.forEach((v,i)=>txt(s,8+i*110/4,128,v,'middle'));
+ s=panel('Сон и восстановление','Число ответов по шкале 1–5',S.pick?[['В фильтре',P.gray],['Отдых',P.orange],['Сон',P.purple]]:[['Отдых',P.orange],['Сон',P.purple]]);
  let m=Math.max(4,...nums.map(v=>count(base.filter(r=>r.rest_difficulty===v))),...nums.map(v=>count(base.filter(r=>r.sleep_difficulty===v))));m=Math.ceil(m/4)*4;
  groupedBars(s,nums,[...series(base,active,'rest_difficulty',nums,P.orange,i=>setPick({rest_difficulty:nums[i]},'трудности отдыха: '+nums[i]),'Отдых'),...series(base,active,'sleep_difficulty',nums,P.purple,i=>setPick({sleep_difficulty:nums[i]},'трудности сна: '+nums[i]),'Сон')],m,{axis:'Трудности (баллы)'});
  $('#hint').textContent='';
@@ -157,16 +157,16 @@ function compare(){
  filter('topic','Тема',[...Object.entries(topics).map(([v,t])=>[v,t[0]])],S.topic,v=>S.topic=v);
  let [label,key,studentKey]=topics[S.topic],waves=D.own.waves,stud=D.student;
  stats([['Собственные интервью','40','две волны'],['Student','843','студенческая аудитория'],['OSMI','1 463','профессиональная среда']]);
- $('#selection').textContent='Тема: '+label+' · разные шкалы, не объединяем значения в одну метрику';
- let s=panel(label+' · собственные интервью','Доли категорий рассчитаны от 20 интервью каждой волны',[['Есть',P.green],['Нет',P.purple],['Не зафиксировано',P.gray]]);
+ $('#selection').textContent='Тема: '+label+'. У каждого источника своя шкала.';
+ let s=panel('Собственные интервью','Доли категорий рассчитаны от 20 интервью каждой волны',[['Есть',P.green],['Нет',P.purple],['Не зафиксировано',P.gray]]);
  horizontal(s,waves.map(w=>({label:'Волна '+w.wave,values:w.features[key].map((n,i)=>({n,color:[P.green,P.purple,P.gray][i],tip:`Волна ${w.wave}: ${n} (${format(n/w.n*100)}%)`}))})),20);
  s=panel(label+' · Student','Распределение ответов по шкале 1–5');
  let vals=nums.map(v=>count(stud.filter(r=>r[studentKey]===v)));groupedBars(s,nums,[{name:label,values:vals,color:P.orange}],Math.ceil(Math.max(...vals)/4)*4,{axis:'Баллы (1–5)',labels:true});
  let os=D.osmi,domain=Object.keys(interference);s=panel('Профессиональная среда · OSMI','Влияние состояния на работу, без / с эффективным лечением',[['Без',P.orange],['С',P.green]]);
  let a=domain.map(v=>count(os.filter(r=>r.interference_untreated===v))),b=domain.map(v=>count(os.filter(r=>r.interference_treated===v)));groupedBars(s,domain.map(v=>interference[v]),[{name:'Без',values:a,color:P.orange},{name:'С',values:b,color:P.green}],Math.ceil(Math.max(...a,...b)/4)*4,{labels:true});
  s=panel('Объём исследовательских массивов','Число записей, не уникальные люди; отдельные источники');
- horizontal(s,[['Собственные интервью',40,P.orange],['Student',843,P.purple],['OSMI',1463,P.green]].map(([label,n,color])=>({label,values:[{n,color,tip:`${label}: ${n} записей`}]})),1600);
- $('#hint').textContent='Валидация здесь — тематическая сверка результатов, а не формальное статистическое подтверждение гипотезы. Шкалы, формулировки и отборы участников отличаются.';
+ horizontal(s,[['Интервью',40,P.orange],['Student',843,P.purple],['OSMI',1463,P.green]].map(([label,n,color])=>({label,values:[{n,color,tip:`${label}: ${n} записей`}]})),1600);
+ $('#hint').textContent='Тематическое сравнение не подтверждает гипотезу статистически. Шкалы, вопросы и состав выборок различаются.';
 }
 // Match the same data marks across renders, even when comparison bars appear.
 let lastSource;
@@ -191,7 +191,8 @@ function animateUpdate(before,values){
  const timing={duration:380,easing:'cubic-bezier(.22,.75,.28,1)'};
  const fade=el=>el.animate([{opacity:0},{opacity:1}],{...timing,duration:280});
  if(lastSource!==S.source){
-  document.querySelectorAll('.panel,.stat-info,.stat-quantity,.section-top>div,#filters').forEach(fade);
+  document.querySelectorAll('.stat-info,.stat-quantity,#filters').forEach(fade);
+  $('#section-description').animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],timing);
   return;
  }
  const after=motionState();
@@ -201,13 +202,13 @@ function animateUpdate(before,values){
   const plot=plots[Number(key.split(':')[0])];
   const ghost=add(plot,'rect',{'data-exit':'','pointer-events':'none','aria-hidden':'true'});
   Object.assign(ghost.style,frame);
-  ghost.animate([frame,{...frame,height:'0px',y:'151px',opacity:0}],{...timing,duration:220,fill:'forwards'}).onfinish=()=>ghost.remove();
+  ghost.animate([frame,{...frame,height:'0px',y:'138px',opacity:0}],{...timing,duration:220,fill:'forwards'}).onfinish=()=>ghost.remove();
  });
  after.forEach(({el,frame},key)=>{
   let start=before.get(key)?.frame;
   if(!start){
    start={...frame,opacity:0};
-   if(el.dataset.motion) Object.assign(start,{height:'0px',y:'151px'});
+   if(el.dataset.motion) Object.assign(start,{height:'0px',y:'138px'});
    if(el.tagName==='circle') start.r='0px';
   }
   if(JSON.stringify(start)!==JSON.stringify(frame))el.animate([start,frame],timing);
@@ -219,6 +220,36 @@ function animateUpdate(before,values){
   if(el.textContent.includes('В фильтре'))fade(el);
  });
 }
+// The plot fills its cell. Counter-scale text and circles to preserve their proportions.
+const desktop = matchMedia('(min-width:1051px)');
+function fitPlots(){
+ const px = parseFloat(getComputedStyle(document.querySelector('.selection')).fontSize);
+ for(const svg of document.querySelectorAll('.panel svg')){
+  const w=svg.clientWidth, h=svg.clientHeight;
+  if(!w || !h) continue;
+  const sx=w/540, sy=h/216;
+  svg.setAttribute('preserveAspectRatio',desktop.matches?'none':'xMidYMid meet');
+  svg.setAttribute('viewBox',desktop.matches?'0 -12 540 216':'0 0 540 190');
+  for(const node of svg.querySelectorAll('text,circle')){
+   if(!desktop.matches){node.removeAttribute('transform'); node.style.fontSize=''; continue}
+   const circle=node.tagName==='circle';
+   const x=+node.getAttribute(circle?'cx':'x'), y=+node.getAttribute(circle?'cy':'y');
+   const scale=circle?Math.min(sx,sy):px/13;
+   const baseline=(!circle && y===185)?194:y;
+   if(!circle) node.style.fontSize=(y===185||y===17)?'17px':'13px';
+   node.setAttribute('transform', 'translate('+x+' '+baseline+') scale('+scale/sx+' '+scale/sy+') translate('+(-x)+' '+(-y)+')');
+  }
+ }
+}
+const plotObserver=new ResizeObserver(fitPlots);
+desktop.addEventListener('change',fitPlots);
+plotObserver.observe($('#charts'));
+const sources=$('.sources');
+document.addEventListener('click',e=>{
+ if(sources.open&&!sources.contains(e.target)) sources.open=false;
+});
+
+
 function render(){
  const motion=lastSource && Element.prototype.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
  const before=motion?motionState():null;
@@ -228,10 +259,12 @@ function render(){
  const [title,desc]=about[S.source];$('#section-title').textContent=title;$('#section-description').textContent=desc;
  document.querySelectorAll('.tab').forEach(t=>{let on=t.dataset.source===S.source;t.classList.toggle('active',on);t.setAttribute('aria-pressed',String(on))});
  ({own,student,osmi,compare}[S.source])();
+ fitPlots();
+ $('.dashboard').classList.toggle('entering',lastSource!==S.source);
  if(motion)animateUpdate(before,values);
  lastSource=S.source;
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.source=b.dataset.source;S.pick=null;render()});
 $('#reset').onclick=()=>{S.wave='all';S.type='all';S.year='all';S.topic='stress';S.pick=null;render()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.pick=null;S.wave='all';render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sources.open){sources.open=false;return}S.pick=null;S.wave='all';render()}});
 render();
