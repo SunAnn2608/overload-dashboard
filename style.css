@@ -282,10 +282,16 @@ footer{padding:10px 2.27% 17px}
 
 .hint:empty{display:none}
 
-/* Rounded shoulders on the folder tab, including the inward bend at its base. */
+/* Figma 142:11915. Stretch only the body vertically, keeping the tab intact. */
+.folder{background:transparent}
 .folder::before{
- clip-path:none;
- background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0H824Q840 0 852 10L948 90Q960 100 976 100H0Z'/%3E%3C/svg%3E") left top/100% var(--folder-tab) no-repeat,
-  linear-gradient(white,white) left bottom/80% calc(100% - var(--folder-tab) + 1px) no-repeat;
+ inset:calc(-1 * var(--folder-tab)) 0 0;
+ width:auto;height:auto;clip-path:none;background:none;border-radius:0;
+ border:solid transparent;
+ border-width:6.25vw 1.953125vw 1.953125vw;
+ border-image:url("assets/folder.svg") 160 50 50 fill stretch;
+ pointer-events:none;
+}
+@media(max-width:760px){
+ .folder::before{border-width:36px 26% 12px 12px;border-image-slice:160 1100 50 50 fill}
 }
