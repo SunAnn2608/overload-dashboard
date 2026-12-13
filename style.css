@@ -140,10 +140,10 @@ body{position:relative;display:flow-root;background-size:8.3333vw 100%;padding:9
 main{padding:0 2.27% 4px}
 .tabs{gap:1.1%;margin:0 0 0}
 /* Compact source buttons, updated Figma: solid pastel field fading at the bottom. */
-.tab{--tab-fill:linear-gradient(180deg,#fff0f7 74.39%,#f7a5d4 82.927%,#c87aeb 91.463%,#8747da 100%);border:0;border-radius:4px;background:var(--tab-fill);font-family:var(--display);font-size:clamp(15px,1.56vw,29px);font-weight:750;line-height:1.05;min-height:clamp(40px,3.4vw,70px);padding:8px 10px;gap:5px;color:#0d0d0d}
-.tab[data-source=own]{--tab-fill:linear-gradient(180deg,#fff0f7 74.39%,#f7a5d4 82.927%,#c87aeb 91.463%,#8747da 100%)}
-.tab[data-source=student]{--tab-fill:linear-gradient(0deg,#ff8a00 0%,#ffd51b 16.8%,#fff8d9 31.284%)}
-.tab[data-source=osmi]{--tab-fill:linear-gradient(180deg,#ddf9d6 63.32%,#85f46c 83.283%,#06c755 100%)}
+.tab{--tab-fill:linear-gradient(180deg,#fff2f8 74.39%,#f7a5d4 82.927%,#c87aeb 91.463%,#8747da 100%);border:0;border-radius:4px;background:var(--tab-fill);font-family:var(--display);font-size:clamp(15px,1.56vw,29px);font-weight:750;line-height:1.05;min-height:clamp(40px,3.4vw,70px);padding:8px 10px;gap:5px;color:#0d0d0d}
+.tab[data-source=own]{--tab-fill:linear-gradient(180deg,#fff2f8 74.39%,#f7a5d4 82.927%,#c87aeb 91.463%,#8747da 100%)}
+.tab[data-source=student]{--tab-fill:linear-gradient(0deg,#ff8a00 0%,#ffd51b 16.8%,#fffae6 31.284%)}
+.tab[data-source=osmi]{--tab-fill:linear-gradient(180deg,#f1ffee 63.32%,#85f46c 83.283%,#06c755 100%)}
 .tab[data-source=compare]{--tab-fill:linear-gradient(180deg,#fff2f7 68.75%,#fad5e5 80.288%,#f28dba 100%)}
 .tab span{font-size:inherit;color:inherit;font-weight:800}
 .tab::after{display:none}
