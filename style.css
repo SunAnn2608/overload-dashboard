@@ -334,11 +334,13 @@ footer{padding:10px 2.27% 17px}
  .muted,.selection,.hint,.panel .note,.legend,.stat .unit,footer{font:400 var(--small)/1.22 var(--body);margin:0;color:#48434a}
  .muted{margin-top:2px}
  .filters{grid-area:1/2;margin:0}
- .filter{gap:.65vw}
+ .filter{display:grid;grid-template-columns:auto max-content;gap:.65vw}
+ /* Size every selector from the longest label, including space for the arrow. */
+ .filter::after{content:"Трудности восстановления";grid-area:1/2;visibility:hidden;white-space:nowrap;padding-inline:.85vw calc(.85vw + 1.5em + 2px);pointer-events:none}
  .reset,.filter select{height:clamp(32px,4.25dvh,68px);padding:0 .85vw;border:1px solid #111;border-radius:4px;color:#111;background:#fff;max-width:none;transition:background .18s,color .18s}
- .reset{grid-area:1/3;padding-inline:calc(1.35vw - var(--gap) / 2)}
+ .reset{grid-area:1/3}
  .reset:is(:hover,:active){background:#111;color:white}
- .filter select{border-color:#8747da;cursor:pointer}
+ .filter select{grid-area:1/2;min-width:0;width:100%;contain:inline-size;border-color:#8747da;cursor:pointer}
  .filter select:focus-visible{outline:2px solid #111;outline-offset:2px}
  .stats,.charts,.selection,.hint{grid-column:1/-1}
  .stats{margin:0}
