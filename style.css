@@ -139,7 +139,7 @@ body{position:relative;display:flow-root;background-size:8.3333vw 100%;padding:9
 .character{width:calc(10.98vw);height:calc(11.875vw);right:2.6%;bottom:8px;top:auto}
 main{padding:0 2.27% 4px}
 .tabs{gap:1.1%;margin:0 0 0}
-/* Compact source buttons, updated Figma: solid pastel field fading at the bottom. */
+/* Compact source buttons, updated Figma: lower-edge gradient for hover. */
 .tab{--tab-fill:linear-gradient(180deg,#fff2f8 74.39%,#f7a5d4 82.927%,#c87aeb 91.463%,#8747da 100%);border:0;border-radius:4px;background:var(--tab-fill);font-family:var(--display);font-size:clamp(15px,1.56vw,29px);font-weight:750;line-height:1.05;min-height:clamp(40px,3.4vw,70px);padding:8px 10px;gap:5px;color:#0d0d0d}
 .tab[data-source=own]{--tab-fill:linear-gradient(180deg,#fff2f8 74.39%,#f7a5d4 82.927%,#c87aeb 91.463%,#8747da 100%)}
 .tab[data-source=student]{--tab-fill:linear-gradient(0deg,#ff8a00 0%,#ffd51b 16.8%,#fffae6 31.284%)}
@@ -147,18 +147,23 @@ main{padding:0 2.27% 4px}
 .tab[data-source=compare]{--tab-fill:linear-gradient(180deg,#fff2f7 68.75%,#fad5e5 80.288%,#f28dba 100%)}
 .tab span{font-size:inherit;color:inherit;font-weight:800}
 .tab::after{display:none}
-/* Figma 122:11905: crossfade between the exact inactive and active fills. */
+/* Figma 122:11905: default, hover and active fills. */
 .tab[data-source=own]{--tab-active:linear-gradient(180deg,#fff 0%,#f7a5d4 50%,#8747da 100%)}
 .tab[data-source=student]{--tab-active:linear-gradient(0deg,#ff8a00 0%,#ffd51b 26.67%,#fff 94.186%)}
 .tab[data-source=osmi]{--tab-active:linear-gradient(180deg,#fff 0%,#85f46c 50%,#06c755 100%)}
 .tab[data-source=compare]{--tab-active:linear-gradient(180deg,#fff 0%,#fad5e5 50%,#f28dba 100%)}
-.tab{isolation:isolate}
-.tab::before{content:"";position:absolute;inset:0;background:var(--tab-active);opacity:0;transition:opacity 280ms ease-in-out;pointer-events:none;z-index:-1}
-.tab.active{background:var(--tab-fill);color:#0d0d0d;box-shadow:none}
-.tab.active::before{opacity:1}
-.tab:hover:not(.active){background:var(--tab-fill);box-shadow:none}
+.tab[data-source=own]{--tab-base:#fff2f8}
+.tab[data-source=student]{--tab-base:#fffae6}
+.tab[data-source=osmi]{--tab-base:#f1ffee}
+.tab[data-source=compare]{--tab-base:#fff2f7}
+.tab,.tab.active,.tab:hover:not(.active){isolation:isolate;background:var(--tab-base);color:#0d0d0d;box-shadow:none}
+.tab::before,.tab::after,.tab.active::after{content:"";display:block;position:absolute;inset:0;height:auto;opacity:0;transition:opacity 280ms ease-in-out;pointer-events:none;z-index:-1}
+.tab::before{background:var(--tab-fill)}
+.tab::after{background:var(--tab-active)}
+@media (hover:hover){.tab:hover:not(.active)::before{opacity:1}}
+.tab.active::after{opacity:1}
 .tab:focus-visible{outline:2px solid #8747da;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.tab::before{transition:none}}
+@media(prefers-reduced-motion:reduce){.tab::before,.tab::after,.tab.active::after{transition:none}}
 .dashboard{padding:29px 0 5px}
 .section-top h2{font-size:clamp(28px,2.5vw,47px);font-weight:800;line-height:.9;letter-spacing:-.014em}
 .muted{margin-top:6px;font-size:clamp(11px,.94vw,18px)}
