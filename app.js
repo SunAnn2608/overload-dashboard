@@ -62,7 +62,7 @@ function grid(s,max,x0=45,x1=525,y0=15,y1=157){for(let i=0;i<=4;i++){let y=y1-(y
 function groupedBars(s,labels,sets,max,options={}){
  let x0=45,x1=525,y0=13,y1=151;grid(s,max,x0,x1,y0,y1);let step=(x1-x0)/labels.length;
  labels.forEach((lab,i)=>{let center=x0+(i+.5)*step;txt(s,center,167,lab,'middle');sets.forEach((set,j)=>{let n=set.values[i],h=n/max*(y1-y0),bw=Math.min(35,step*.76/sets.length),x=center-(sets.length*bw)/2+j*bw+1;
- let e=rect(s,x,y1-h,bw-2,h,set.color,{rx:1});if(n>0&&set.action)mark(e,`${set.name} · ${lab}: ${format(n)}`,()=>set.action(i),set.dim||false,set.selected||false);else if(n>0)tooltip(e,`${set.name} · ${lab}: ${format(n)}`);
+ let e=rect(s,x,y1-h,bw-2,h,set.color,{rx:1,'data-motion':'bar:'+i+':'+set.color+':'+sets.slice(0,j).filter(v=>v.color===set.color).length});if(n>0&&set.action)mark(e,`${set.name} · ${lab}: ${format(n)}`,()=>set.action(i),set.dim||false,set.selected||false);else if(n>0)tooltip(e,`${set.name} · ${lab}: ${format(n)}`);
  if(options.labels&&n>0)txt(s,x+(bw-2)/2,y1-h-4,n,'middle',{'font-size':9});})});if(options.axis)txt(s,285,185,options.axis,'middle');
 }
 function horizontal(s,items,max){
@@ -121,9 +121,9 @@ function student(){
  for(let x of nums)for(let y of nums){
    let n=count(base.filter(r=>r.overload===x&&r.stress===y)),m=count(active.filter(r=>r.overload===x&&r.stress===y));if(!n)continue;
    let cx=x0+(x-.5)*dx,cy=y1-(y-.5)*dy;
-   let bubble=add(s,'circle',{cx,cy,r:radius(n),fill:paint(s,P.orange),'fill-opacity':S.pick&&m<n ? 0.2 : 1,class:'bubble','data-count':n});
+   let bubble=add(s,'circle',{cx,cy,r:radius(n),fill:paint(s,P.orange),'fill-opacity':S.pick&&m<n ? 0.2 : 1,class:'bubble','data-motion':'bubble:'+x+':'+y,'data-count':n});
    mark(bubble,`Нагрузка ${x} · стресс ${y}: ${n} записей${S.pick?' · выделено '+m:''}`,()=>setPick({overload:x,stress:y},`нагрузка ${x}, стресс ${y}`),false,!!S.pick&&m===n);
-   if(S.pick&&m>0&&m<n)add(s,'circle',{cx,cy,r:radius(m),fill:paint(s,P.orange),'pointer-events':'none'});
+   if(S.pick&&m>0&&m<n)add(s,'circle',{cx,cy,r:radius(m),'data-motion':'subset:'+x+':'+y,fill:paint(s,P.orange),'pointer-events':'none'});
  }
  s=panel('Распределение стресса','Число ответов по шкале 1–5',selectionLegend(P.purple));
  distribution(s,base,active,'stress',nums,'Стресс (баллы)');
@@ -168,11 +168,68 @@ function compare(){
  horizontal(s,[['Собственные интервью',40,P.orange],['Student',843,P.purple],['OSMI',1463,P.green]].map(([label,n,color])=>({label,values:[{n,color,tip:`${label}: ${n} записей`}]})),1600);
  $('#hint').textContent='Валидация здесь — тематическая сверка результатов, а не формальное статистическое подтверждение гипотезы. Шкалы, формулировки и отборы участников отличаются.';
 }
+// Match the same data marks across renders, even when comparison bars appear.
+let lastSource;
+function motionState(){
+ const result=new Map();
+ document.querySelectorAll('#charts svg').forEach((svg,index)=>{
+  svg.querySelectorAll('rect:not([data-exit]),circle').forEach((el,i)=>{
+   const key=index+':'+(el.dataset.motion||el.tagName+i);
+   const css=getComputedStyle(el);
+   const frame={opacity:css.opacity,fillOpacity:css.fillOpacity};
+   if(el.tagName==='circle') frame.r=css.r;
+   else {
+    Object.assign(frame,{x:css.x,y:css.y,width:css.width,height:css.height});
+    if(!css.fill.startsWith('url'))frame.fill=css.fill;
+   }
+   result.set(key,{el,frame});
+  });
+ });
+ return result;
+}
+function animateUpdate(before,values){
+ const timing={duration:380,easing:'cubic-bezier(.22,.75,.28,1)'};
+ const fade=el=>el.animate([{opacity:0},{opacity:1}],{...timing,duration:280});
+ if(lastSource!==S.source){
+  document.querySelectorAll('.panel,.stat-info,.stat-quantity,.section-top>div,#filters').forEach(fade);
+  return;
+ }
+ const after=motionState();
+ const plots=document.querySelectorAll('#charts svg');
+ before.forEach(({frame},key)=>{
+  if(after.has(key)||!key.includes(':bar:')||!key.includes(P.gray))return;
+  const plot=plots[Number(key.split(':')[0])];
+  const ghost=add(plot,'rect',{'data-exit':'','pointer-events':'none','aria-hidden':'true'});
+  Object.assign(ghost.style,frame);
+  ghost.animate([frame,{...frame,height:'0px',y:'151px',opacity:0}],{...timing,duration:220,fill:'forwards'}).onfinish=()=>ghost.remove();
+ });
+ after.forEach(({el,frame},key)=>{
+  let start=before.get(key)?.frame;
+  if(!start){
+   start={...frame,opacity:0};
+   if(el.dataset.motion) Object.assign(start,{height:'0px',y:'151px'});
+   if(el.tagName==='circle') start.r='0px';
+  }
+  if(JSON.stringify(start)!==JSON.stringify(frame))el.animate([start,frame],timing);
+ });
+ document.querySelectorAll('.stat-info,.stat-quantity').forEach((el,i)=>{
+  if(el.textContent!==values[i])fade(el);
+ });
+ document.querySelectorAll('.legend').forEach(el=>{
+  if(el.textContent.includes('В фильтре'))fade(el);
+ });
+}
 function render(){
+ const motion=lastSource && Element.prototype.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const before=motion?motionState():null;
+ const values=motion?Array.from(document.querySelectorAll('.stat-info,.stat-quantity'),el=>el.textContent):[];
+
  tip.hidden=true;$('#charts').replaceChildren();$('#filters').replaceChildren();
  const [title,desc]=about[S.source];$('#section-title').textContent=title;$('#section-description').textContent=desc;
  document.querySelectorAll('.tab').forEach(t=>{let on=t.dataset.source===S.source;t.classList.toggle('active',on);t.setAttribute('aria-pressed',String(on))});
  ({own,student,osmi,compare}[S.source])();
+ if(motion)animateUpdate(before,values);
+ lastSource=S.source;
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.source=b.dataset.source;S.pick=null;render()});
 $('#reset').onclick=()=>{S.wave='all';S.type='all';S.year='all';S.topic='stress';S.pick=null;render()};
