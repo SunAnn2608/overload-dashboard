@@ -36,7 +36,7 @@ with sync_playwright() as pw:
     assert page.locator("#stats .value").first.inner_text() == "40"
     assert "12" in page.locator("#stats").inner_text()
     assert "LOO" in page.locator("#charts").text_content()
-    own_text = page.locator("#charts").text_content().replace("\\xa0", " ")
+    own_text = page.locator("#charts").text_content().replace("\xa0", " ")
     assert "Возрастной профиль" in own_text
     assert "Устойчивость качественной кодировки" in own_text
     assert page.locator(".tab").count() == 4
@@ -90,7 +90,7 @@ with sync_playwright() as pw:
 
     page.locator('[data-source="compare"]').click()
     assert page.locator(".panel").count() >= 7
-    assert "Матрица сопоставимости источников" in page.locator("#charts").text_content().replace("\\xa0", " ")
+    assert "Матрица сопоставимости источников" in page.locator("#charts").text_content().replace("\xa0", " ")
     validation_text = page.locator("#charts").text_content().replace("\xa0", " ")
     assert "Прогноз собственной нагрузки по возрасту" in validation_text
     assert "Средняя оценка Student по возрасту" in validation_text
