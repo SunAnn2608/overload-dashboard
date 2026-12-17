@@ -50,3 +50,5 @@ body{background-image:var(--rose)}
 .study .filter select{max-width:100%}
 @media(max-width:1050px){.study .filters{flex-wrap:wrap}.study .panel svg text{font-size:15px}}
 @media(min-width:1051px){body[data-study] .dashboard.study .panel svg{height:100%!important;max-height:100%!important;align-self:stretch}}
+
+@media(min-width:1051px){.dashboard.study .filters select{font-size:min(1.32vw,2.25dvh);padding-inline:.4vw}.dashboard.study .filters{gap:.35vw}}
