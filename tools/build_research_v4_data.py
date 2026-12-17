@@ -56,6 +56,7 @@ def main() -> None:
         influence_a = read_csv('results', 'own_influence_A')
         influence_b = read_csv('results', 'own_influence_B')
         age_common = read_csv('results', 'age_common')
+        age_coverage = read_csv('results', 'age_coverage')
         rank_by_age = read_csv('results', 'external_rank_by_age')
         transfer_scenarios = read_csv('results', 'external_rank_scenarios')
         osmi_rank = read_csv('results', 'osmi_rank')
@@ -237,6 +238,7 @@ def main() -> None:
     def common(name): return next(r for r in age_common if r['sample'] == name)
     transfer = next(r for r in transfer_scenarios if r['scenario'] == 'mid')
     transfer_slopes = [f(r, 'slope') for r in transfer_scenarios]
+    age_coverage_public = [{'age': i(r, 'age'), 'ownN': i(r, 'own_n'), 'studentN': i(r, 'student_n')} for r in age_coverage]
     by_age = [{'age': i(r, 'age'), 'ownN': i(r, 'own_n'), 'predictedLoad': f(r, 'pred_0_10'),
                'studentN': i(r, 'student_n'), 'studentMean': f(r, 'observed_1_5')} for r in rank_by_age]
     osmi_all = next(r for r in osmi_rank if r['year'] == 'all')
@@ -267,7 +269,7 @@ def main() -> None:
         'student': {'n': i(student_source, 'selected'), 'commonAgeN': i(common('Student, общие возрасты'), 'n'),
                     'ownCommonAgeN': i(common('Own, середины'), 'n'), 'ages': [18,19,20,21],
                     'rho': f(transfer, 'rho_external'), 'tau': f(transfer, 'tau_b'),
-                    'studentAgeRho': f(common('Student, общие возрасты'), 'rho'), 'byAge': by_age,
+                    'studentAgeRho': f(common('Student, общие возрасты'), 'rho'), 'ageCoverage': age_coverage_public, 'byAge': by_age,
                     'ownRhoByScenario': {'lower': f(common('Own, нижние границы'), 'rho'),
                                          'mid': f(common('Own, середины'), 'rho'),
                                          'upper': f(common('Own, верхние границы'), 'rho')},
