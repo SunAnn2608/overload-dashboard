@@ -14,9 +14,17 @@ with sync_playwright() as pw:
     )
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     errors = []
+    console_errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
     page.goto(url)
-    page.wait_for_function("document.querySelectorAll('.panel').length >= 5")
+    page.wait_for_timeout(1500)
+    assert page.locator(".panel").count() >= 5, {
+        "page_errors": errors,
+        "console_errors": console_errors,
+        "filters": page.locator("#filters").inner_text(),
+        "charts": page.locator("#charts").inner_text(),
+    }
     assert page.locator("#stats .value").first.inner_text() == "40"
     assert "12" in page.locator("#stats").inner_text()
     assert "LOO" in page.locator("#charts").inner_text()
