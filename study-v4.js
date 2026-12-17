@@ -27,15 +27,15 @@ function ownV4(){
  filter('correlation','Метод корреляции',[['pearson','Пирсон'],['spearman','Спирмен']],v4Correlation,v=>v4Correlation=v);
  const matrix=d.correlation[v4Correlation],names=matrix.labels;
  const heat=panel('Корреляции собственных данных', (v4Correlation==='pearson'?'Пирсон':'Спирмен')+'. Числа показывают знак и величину коэффициента; n = 12 парных наблюдений.');
- const x0=140,y0=20,cell=105;
+ const x0=130,y0=8,cell=55;
  const cellColor=v=>v>=0?'#ff8a00':'#8747da';
  for(let i=0;i<3;i++){
-  txt(heat,x0-12,y0+i*cell+53,names[i],'end');
-  txt(heat,x0+i*cell+48,heat.viewBox.baseVal.height-8,names[i],'middle');
+  txt(heat,x0-8,y0+i*cell+27,names[i],'end');
+  txt(heat,x0+i*cell+25,182,names[i],'middle');
   for(let j=0;j<3;j++){
    const v=matrix.values[i][j],x=x0+j*cell,y=y0+i*cell;
-   rect(heat,x,y,96,88,cellColor(v),{opacity:.12+.72*Math.abs(v),stroke:'#555','stroke-width':.6});
-   txt(heat,x+48,y+50,fixed(v,3),'middle',{'font-weight':700,'font-size':16});
+   rect(heat,x,y,50,48,cellColor(v),{opacity:.12+.72*Math.abs(v),stroke:'#555','stroke-width':.6});
+   txt(heat,x+25,y+28,fixed(v,3),'middle',{'font-weight':700,'font-size':16});
    tooltip(heat.lastChild,(v4Correlation==='pearson'?'Пирсон':'Спирмен')+': '+fixed(v,3)+'. Пар: 12');
   }
  }
