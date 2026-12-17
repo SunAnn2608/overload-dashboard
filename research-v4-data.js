@@ -29,6 +29,12 @@ window.OVERLOAD_V4 = {
     {scenario:"mid",label:"Середины диапазонов",n:12,intercept:13.8542926239,slope:-0.3222490931,rho:-0.1783925681,mae:1.7381995806,mse:6.2731773323,r2:-0.4552356598},
     {scenario:"upper",label:"Верхние границы",n:12,intercept:14.9504232164,slope:-0.3627569528,rho:-0.2115322736,mae:1.8510732303,mse:6.5368344338,r2:-0.4007502358}
   ],
+  contexts:[
+    {context:"Учёба указана",wave1:1,wave2:0,n:1},
+    {context:"Учёба и работа",wave1:13,wave2:2,n:15},
+    {context:"Рабочий контекст",wave1:6,wave2:10,n:16},
+    {context:"Статус не уточнён",wave1:0,wave2:8,n:8}
+  ],
   coding:[
     {field:"Нарушение сна",eligible:40,yes:21,no:2,missing:17},
     {field:"Снижение концентрации",eligible:40,yes:18,no:0,missing:22},
