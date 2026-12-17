@@ -12,10 +12,10 @@ window.OVERLOAD_V4 = {
   },metrics:[
     {model:"Контроль",sample:"fit",n:12,mae:1.6111111111,mse:4.3107638889,r2:0},
     {model:"Контроль",sample:"LOO",n:12,mae:1.7575757576,mse:5.1301652893,r2:-0.1900826446},
-    {model:"A",sample:"fit",n:12,mae:1.7381995806,mse:6.2731773323,r2:0.1383477782},
+    {model:"A",sample:"fit",n:12,mae:1.3867392181,mse:3.7143792825,r2:0.1383477782},
     {model:"A",sample:"LOO",n:12,mae:1.7381995806,mse:6.2731773323,r2:-0.4552356598},
-    {model:"B",sample:"fit",n:12,mae:2.2667,mse:10.3,r2:-0.389},
-    {model:"B",sample:"LOO",n:12,mae:2.2667,mse:10.3,r2:-1.389}
+    {model:"B",sample:"fit",n:12,mae:1.4058758664,mse:3.4746573724,r2:0.1939578548},
+    {model:"B",sample:"LOO",n:12,mae:2.2671013649,mse:10.3001105828,r2:-1.3893933531}
   ],tests:[
     {model:"A",koenkerBP:6.8160436289,bpP:0.0090342491,jb:0.2418308352,jbP:0.8861089057},
     {model:"B",koenkerBP:7.7267381275,bpP:0.0209971395,jb:0.4478677465,jbP:0.7993679922}
