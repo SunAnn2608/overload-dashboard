@@ -44,6 +44,7 @@ def main() -> None:
         pearson_source = read_csv('results', 'own_pearson')
         spearman_source = read_csv('results', 'own_spearman')
         coefficients = read_csv('results', 'own_coefficients')
+        own_ab_source = read_csv('results', 'own_AB')
         all_metrics = read_csv('results', 'own_all_scenarios')
         sensitivity_rows = read_csv('results', 'own_regression_scenarios')
         tests_rows = read_csv('results', 'own_tests')
@@ -162,6 +163,14 @@ def main() -> None:
                     hi.append(round(prediction + critical * se, 4))
                 lines['A' if tag == 'A' else f'B{group}'] = {'fit': fit, 'lo': lo, 'hi': hi}
         regression_lines[scenario] = lines
+
+    # The midpoint model comparison must match the archived own_AB.csv.
+    for row in own_ab_source:
+        actual = next(m for m in scenario_data['mid']['metrics'] if m['model'] == row['model'] and m['sample'] == row['sample'])
+        assert actual['n'] == i(row, 'n')
+        assert abs(actual['mae'] - f(row, 'MAE')) < 1e-6
+        assert abs(actual['mse'] - f(row, 'MSE')) < 1e-6
+        assert abs(actual['r2'] - f(row, 'R2')) < 1e-6
 
     sensitivity = []
     for scenario in scenarios:
