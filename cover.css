@@ -63,18 +63,17 @@ body.cover {
   width:calc(23.55 * var(--u));
   min-height:calc(4.81 * var(--u));
   font-size:calc(2.1875 * var(--u));
-  background:#fff2f8;
-  --hover:linear-gradient(#fff2f8 74.39%,#f7a5d4 82.927%,#c87aeb 91.463%,#8747da);
-  --press:linear-gradient(#fff,#f7a5d4,#8747da);
+  background:var(--rest);
+  --rest:linear-gradient(#fff2f8 74.39%,#f7a5d4 82.927%,#c87aeb 91.463%,#8747da);
+  --highlight:linear-gradient(#fff,#f7a5d4,#8747da);
 }
 .cover a:last-child {
-  background:#fffae6;
+
   width:calc(22.34 * var(--u));
-  --hover:linear-gradient(0deg,#ff8a00,#ffd51b 16.8%,#fffae6 31.284%);
-  --press:linear-gradient(0deg,#ff8a00,#ffd51b 26.67%,#fff 94.186%);
+  --rest:linear-gradient(0deg,#ff8a00,#ffd51b 16.8%,#fffae6 31.284%);
+  --highlight:linear-gradient(0deg,#ff8a00,#ffd51b 26.67%,#fff 94.186%);
 }
-.cover nav a:is(:hover,:focus-visible) {background:var(--hover)}
-.cover nav a:active {background:var(--press)}
+.cover nav a:is(:hover,:focus-visible,:active) {background:var(--highlight)}
 @media(max-aspect-ratio:1/1),(max-width:760px) {
   body.cover {--u:1vw}
   .cover main {padding:10vw 0 max(7vh,30px);margin-top:60vw;background-size:100% 48vw,100% calc(100% - 7vw);background-image:url(assets/cover-folder.svg),linear-gradient(white,white);background-position:top,bottom}
