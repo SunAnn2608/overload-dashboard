@@ -52,10 +52,8 @@ function ownV4(){
  const formatMetric=v=>Number(v).toFixed(3).replace('.',',');
  summaryPanel('Чувствительность модели A','Это диапазон результатов сценариев кодирования, а не доверительный интервал',[
   ['Уравнение','y = '+formatMetric(sensitivity.intercept)+' '+(sensitivity.slope<0?'− ':'+ ')+formatMetric(Math.abs(sensitivity.slope))+' × возраст'],
-  ['ρ Спирмена',formatMetric(sensitivity.rho)],
-  ['MAE LOO, баллы',formatMetric(sensitivity.mae)],
-  ['MSE LOO, баллы²',formatMetric(sensitivity.mse)],
-  ['R² LOO',formatMetric(sensitivity.r2)]
+  ['ρ Спирмена / R² LOO',formatMetric(sensitivity.rho)+' / '+formatMetric(sensitivity.r2)],
+  ['MAE / MSE LOO',formatMetric(sensitivity.mae)+' / '+formatMetric(sensitivity.mse)]
  ]);
  const rows=d.metrics;
  const svg=panel('Сравнение моделей','MAE и MSE на обучении и при Leave-One-Out. R² показывается с отрицательными значениями.');
