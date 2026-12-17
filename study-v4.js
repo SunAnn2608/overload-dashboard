@@ -98,6 +98,7 @@ function ownV4(){
   ['Cook max · A / B; выше порога',formatMetric(d.influence[0].maxCook)+' / '+formatMetric(d.influence[1].maxCook)+'; '+d.influence[0].highCook+' / '+d.influence[1].highCook],
   ['Leverage max · A / B; выше порога',formatMetric(d.influence[0].maxLeverage)+' / '+formatMetric(d.influence[1].maxLeverage)+'; '+d.influence[0].highLeverage+' / '+d.influence[1].highLeverage]
  ]);
+ }
  summaryPanel('Внешняя проверка и сопоставимость','Внешние источники не заменяют основную модель собственных интервью',[
   ['Student Stress Monitoring',843],
   ['Общая возрастная выборка Student',750],
