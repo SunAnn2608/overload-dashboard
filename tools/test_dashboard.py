@@ -39,6 +39,10 @@ with sync_playwright() as pw:
     assert "Спирмен" in page.locator("#charts").text_content()
     page.select_option('select[name="scenario"]', "lower")
     assert page.locator('select[name="scenario"]').input_value() == "lower"
+    page.locator("#reset").click()
+    assert page.locator('select[name="wave"]').input_value() == "all"
+    assert page.locator('select[name="correlation"]').input_value() == "pearson"
+    assert page.locator('select[name="scenario"]').input_value() == "mid"
 
     page.locator('[data-source="student"]').click()
     assert page.locator(".bubble").count() == 25
