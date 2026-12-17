@@ -156,7 +156,7 @@ about.student=['Внешний источник: Student Stress Monitoring','843
 about.osmi=['Внешний источник: OSMI 2017–2021','1 463 отобранные анкеты; парные ответы по вопросам влияния на работу — 903.'];
 about.compare=['Валидация и внешнее сопоставление','Сопоставление источников с разными выборками, вопросами и шкалами; не тест абсолютной точности модели.'];
 window.studyViews.own=ownV4;
-window.studyViews.student=student;
+window.studyViews.student=()=>{student();summaryPanel('Паспорт Student Stress Monitoring','Внешний источник; не используется для основных регрессий Own', [['Анкеты',843],['Шкалы нагрузки / стресса / отдыха','1–5'],['Возрастное пересечение','18–21 год · n=750'],['Собственные интервью в этом пересечении',7]]);};
 window.studyViews.osmi=()=>{osmi();osmiExtra();};
 window.studyViews.compare=()=>{compare();validationExtra();};
 
