@@ -6,7 +6,11 @@ from pathlib import Path
 import os
 from playwright.sync_api import sync_playwright
 
-url = (Path(__file__).resolve().parents[1] / "issledovanie-dataseta.html").as_uri()
+root = Path(__file__).resolve().parents[1]
+public_data = (root / "research-v4-data.js").read_text(encoding="utf-8")
+assert "W1-" not in public_data and "W2-" not in public_data
+assert "transcript" not in public_data.lower()
+url = (root / "issledovanie-dataseta.html").as_uri()
 with sync_playwright() as pw:
     browser = pw.chromium.launch(
         executable_path=os.environ.get("CHROMIUM_PATH"),
