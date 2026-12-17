@@ -50,6 +50,7 @@ def main() -> None:
         own_ab_source = read_csv('results', 'own_AB')
         all_metrics = read_csv('results', 'own_all_scenarios')
         sensitivity_rows = read_csv('results', 'own_regression_scenarios')
+        endpoint_rows = read_csv('results', 'own_endpoints')
         tests_rows = read_csv('results', 'own_tests')
         influence_a = read_csv('results', 'own_influence_A')
         influence_b = read_csv('results', 'own_influence_B')
@@ -189,6 +190,9 @@ def main() -> None:
     scenario_range = {key: [min(f(r, source_key) for r in wave1_scenarios), max(f(r, source_key) for r in wave1_scenarios)]
                       for key, source_key in [('intercept','intercept'),('slope','slope'),('rho','rho'),('mae','mae'),('mse','mse'),('r2loo','r2_loo')]}
     scenario_range['combinations'] = len(wave1_scenarios)
+    endpoint_range = {'pearson': [min(f(r, 'r') for r in endpoint_rows), max(f(r, 'r') for r in endpoint_rows)],
+                      'spearman': [min(f(r, 'rho') for r in endpoint_rows), max(f(r, 'rho') for r in endpoint_rows)],
+                      'combinations': len(endpoint_rows)}
 
     influence = []
     for model, rows in [('A', influence_a), ('B', influence_b)]:
@@ -249,7 +253,7 @@ def main() -> None:
         'correlationScenarios': correlation_scenarios, 'pairwiseScenarios': pairwise_scenarios,
         'scenarioData': scenario_data, 'regressionLines': regression_lines,
         'metrics': metrics_mid, 'tests': tests, 'influence': influence,
-        'sensitivity': sensitivity, 'scenarioRange': scenario_range,
+        'sensitivity': sensitivity, 'scenarioRange': scenario_range, 'endpointRange': endpoint_range,
         'codingByWave': coding_by_wave, 'contexts': contexts_public, 'coding': coding_public,
         'codingSensitivity': coding_sensitivity,
       },
