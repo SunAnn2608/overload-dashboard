@@ -48,14 +48,14 @@ function student(){
  const points=(d,k)=>d.map(t=>t[0]+','+t[k]).join(' ');
  add(s,'polygon',{points:points(series,2)+' '+points([...series].reverse(),3),fill:'#8747da',opacity:.14,'pointer-events':'none'});
  add(s,'polyline',{points:points(series,1),stroke:'#171217','stroke-width':2,fill:'none','pointer-events':'none'});
- s=panel('Матрица корреляций','Коэффициент Пирсона на обучающей выборке');
+ s=panel('Матрица корреляций','Пирсон на обучении. Чем сильнее связь, тем краснее ячейка');
  const means=fields.map((_,i)=>sum(train,r=>r.v[i])/count(train));
  const cov=(i,k)=>sum(train,r=>(r.v[i]-means[i])*(r.v[k]-means[k]));
  for(let i=0;i<4;i++){
   txt(s,113,28+i*38,short[i],'end');txt(s,169+i*98,179,short[i],'middle');
   for(let k=0;k<4;k++){
    const corr=cov(i,k)/Math.sqrt(cov(i,i)*cov(k,k));
-   const cell=rect(s,120+98*k,4+i*38,97,37,corr<0?'#ead4fa':heatColor(1+4*corr));
+   const cell=rect(s,120+98*k,4+i*38,97,37,heatColor(1+4*Math.sqrt(Math.min(1,Math.abs(corr)))));
    mark(cell,fields[i]+' / '+fields[k]+': '+fixed(corr),()=>{study.feature=i===3?(k===3?j:k):i;study.focus=null;render()});
    txt(s,169+k*98,28+i*38,fixed(corr),'middle');
   }
