@@ -82,7 +82,7 @@ function ownV4(){
  txt(curves,285,183,'Возраст, лет','middle');
 
 
- summaryPanel('Чувствительность модели A','Это диапазон результатов сценариев кодирования, а не доверительный интервал',[
+ summaryPanel('Чувствительность модели A','Это диапазон результатов сценариев кодирования, а не доверительный интервал; MAE в баллах, MSE в баллах²',[
   ['Уравнение','y = '+formatMetric(sensitivity.intercept)+' '+(sensitivity.slope<0?'− ':'+ ')+formatMetric(Math.abs(sensitivity.slope))+' × возраст'],
   ['ρ Спирмена / R² LOO',formatMetric(sensitivity.rho)+' / '+formatMetric(sensitivity.r2)],
   ['MAE / MSE LOO',formatMetric(sensitivity.mae)+' / '+formatMetric(sensitivity.mse)]
@@ -95,7 +95,7 @@ function ownV4(){
   ['R² LOO',formatMetric(range.r2loo[0])+' … '+formatMetric(range.r2loo[1])]
  ]);
  const rows=scenarioData.metrics.filter(r=>v4Sample==='both'||r.sample===v4Sample);
- const svg=panel(v4Sample==='both'?'Сравнение моделей':'Метрики · '+(v4Sample==='fit'?'обучение':'LOO'),'MAE, MSE и R². Отрицательные значения R² сохранены; n для каждой модели = 12.');
+ const svg=panel(v4Sample==='both'?'Сравнение моделей':'Метрики · '+(v4Sample==='fit'?'обучение':'LOO'),'MAE — баллы, MSE — баллы², R² без единиц. Отрицательные R² сохранены; n для каждой модели = 12.');
  const labels=rows.map(r=>r.model+' · '+r.sample);
  const metrics=rows.map((r,i)=>[labels[i], 'MAE '+formatMetric(r.mae)+'; MSE '+formatMetric(r.mse)+'; R² '+formatMetric(r.r2)]);
  metrics.forEach(([label,value],i)=>{const y=9+i*27;txt(svg,10,y+13,label);txt(svg,528,y+13,value,'end',{'font-size':12});line(svg,10,y+20,530,y+20,'gridline')});
