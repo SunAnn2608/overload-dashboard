@@ -74,5 +74,12 @@ with sync_playwright() as pw:
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
     assert not errors, errors
+
+    # Regression check: the auxiliary descriptive-statistics page remains intact.
+    aux_url = (Path(__file__).resolve().parents[1] / "opisatelnaya-statistika.html").as_uri()
+    page.goto(aux_url)
+    page.wait_for_timeout(800)
+    assert page.locator(".panel").count() >= 4
+    assert not errors, errors
     browser.close()
 print("Dashboard v4 smoke checks passed.")
