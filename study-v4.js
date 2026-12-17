@@ -89,7 +89,7 @@ function ownV4(){
   ['BP p · A / B',formatMetric(d.tests[0].bpP)+' / '+formatMetric(d.tests[1].bpP)],
   ['JB p · A / B',formatMetric(d.tests[0].jbP)+' / '+formatMetric(d.tests[1].jbP)],
   ['Cook max · A / B; выше порога',formatMetric(d.influence[0].maxCook)+' / '+formatMetric(d.influence[1].maxCook)+'; '+d.influence[0].highCook+' / '+d.influence[1].highCook],
-  ['Leverage max · A / B; LOO R² · A / B',formatMetric(d.influence[0].maxLeverage)+' / '+formatMetric(d.influence[1].maxLeverage)+'; '+formatMetric(rows[3].r2)+' / '+formatMetric(rows[5].r2)]
+  ['Leverage max · A / B; выше порога',formatMetric(d.influence[0].maxLeverage)+' / '+formatMetric(d.influence[1].maxLeverage)+'; '+d.influence[0].highLeverage+' / '+d.influence[1].highLeverage]
  ]);
  summaryPanel('Внешняя проверка и сопоставимость','Внешние источники не заменяют основную модель собственных интервью',[
   ['Student Stress Monitoring',843],
