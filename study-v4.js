@@ -1,5 +1,6 @@
 'use strict';
 /* v4 own-data overview. Only aggregated public outputs are rendered here. */
+let v4Correlation='pearson';
 function ownV4(){
  const d=OVERLOAD_V4.own;
  const waveOptions=[['all','Обе волны'],['1','Первая волна'],['2','Вторая волна']];
@@ -16,21 +17,22 @@ function ownV4(){
  summaryPanel('Состав исследовательского массива','Число записей интервью по волнам',[
   ['Первая волна',20],['Вторая волна',20],['Всего записей',40],['Количественная выборка нагрузки',12]
  ]);
- const names=d.correlation.pearson.labels;
- const heat=panel('Корреляции собственных данных','Пирсон / Спирмен. Числа показывают знак и величину коэффициента; n = 12 парных наблюдений.');
+ filter('correlation','Метод корреляции',[['pearson','Пирсон'],['spearman','Спирмен']],v4Correlation,v=>v4Correlation=v);
+ const matrix=d.correlation[v4Correlation],names=matrix.labels;
+ const heat=panel('Корреляции собственных данных', (v4Correlation==='pearson'?'Пирсон':'Спирмен')+'. Числа показывают знак и величину коэффициента; n = 12 парных наблюдений.');
  const x0=140,y0=20,cell=105;
  const cellColor=v=>v>=0?'#ff8a00':'#8747da';
  for(let i=0;i<3;i++){
   txt(heat,x0-12,y0+i*cell+53,names[i],'end');
   txt(heat,x0+i*cell+48,heat.viewBox.baseVal.height-8,names[i],'middle');
   for(let j=0;j<3;j++){
-   const v=d.correlation.pearson.values[i][j],x=x0+j*cell,y=y0+i*cell;
+   const v=matrix.values[i][j],x=x0+j*cell,y=y0+i*cell;
    rect(heat,x,y,96,88,cellColor(v),{opacity:.12+.72*Math.abs(v),stroke:'#555','stroke-width':.6});
    txt(heat,x+48,y+50,fixed(v,3),'middle',{'font-weight':700,'font-size':16});
-   tooltip(heat.lastChild,'Пирсон: '+fixed(v,3)+'. Пар: 12');
+   tooltip(heat.lastChild,(v4Correlation==='pearson'?'Пирсон':'Спирмен')+': '+fixed(v,3)+'. Пар: 12');
   }
  }
- const matrixNote=document.createElement('p');matrixNote.className='note';matrixNote.textContent='Для Спирмена: '+d.correlation.spearman.values.map((row,i)=>names[i]+': '+row.map(v=>fixed(v,3)).join(' · ')).join(' | ');$('#charts').lastElementChild.append(matrixNote);
+
  summaryPanel('Модель A и модель B','Собственные интервью. Коэффициенты из актуального архива, без публикации индивидуальных наблюдений',[
   ['A: нагрузка = 13,854 − 0,322 × возраст','n = 12'],
   ['B: нагрузка = 10,141 − 0,210 × возраст + 1,500 × учёба','n = 12'],
