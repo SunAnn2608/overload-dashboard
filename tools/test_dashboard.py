@@ -39,6 +39,13 @@ with sync_playwright() as pw:
     assert "Спирмен" in page.locator("#charts").text_content()
     page.select_option('select[name="scenario"]', "lower")
     assert page.locator('select[name="scenario"]').input_value() == "lower"
+    assert "12,758" in page.locator("#charts").text_content()
+    assert "-0,187" in page.locator("#charts").text_content()
+    page.select_option('select[name="scenario"]', "upper")
+    assert "14,950" in page.locator("#charts").text_content()
+    assert "-1,213" in page.locator("#charts").text_content()
+    page.select_option('select[name="scenario"]', "mid")
+    assert "13,854" in page.locator("#charts").text_content()
     page.locator("#reset").click()
     assert page.locator('select[name="wave"]').input_value() == "all"
     assert page.locator('select[name="correlation"]').input_value() == "pearson"
