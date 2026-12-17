@@ -33,3 +33,7 @@ body{background-image:var(--rose)}
  .study .filter select{font-size:15px}
 }
 :root{--body:Arial,sans-serif}
+/* Match the research cover's orange spine, left to right in screen coordinates. */
+.side-label{background:linear-gradient(90deg,#ff5530,#ff9a00,#ffd51b)}
+@media(min-width:1051px){.side-label{background:linear-gradient(90deg,#ffd51b,#ff9a00,#ff5530)}}
+

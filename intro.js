@@ -7,7 +7,7 @@ function schedule() {
   if (!reduced.matches && !document.hidden && startX == null && !stage.contains(document.activeElement))
     timer = setTimeout(() => change(1), 5500);
 }
-function change(direction) {
+function change(direction, manual = false) {
   const previous = slides[current];
   current = 1 - current;
   const next = slides[current];
@@ -15,7 +15,16 @@ function change(direction) {
   previous.classList.remove('active');
   next.classList.add('active');
   next.inert = false;
-  settle(previous,next,direction);
+  if (manual || reduced.matches) settle(previous,next,direction);
+  else {
+    stage.querySelectorAll('.slide, .slide *').forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
+    previous.style.zIndex='0'; next.style.zIndex='1';
+    position(previous,0); position(next,0);
+    next.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],{duration:540,easing:'cubic-bezier(.22,.7,.2,1)'});
+    position(previous,-stage.clientWidth);
+    previous.animate([{transform:'none'},{transform:'none'}],{duration:550});
+    reveal(next,120);
+  }
   schedule();
 }
 let offset = 0;
@@ -31,7 +40,7 @@ function settle(previous,next,direction) {
 }
 stage.addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button !== 0 || e.target.closest('.intro')) return;
-  startX=e.clientX; dragged=false; clearTimeout(timer);
+  stage.querySelectorAll('.slide, .slide *').forEach(el=>el.getAnimations().forEach(a=>a.cancel())); startX=e.clientX; dragged=false; clearTimeout(timer);
 });
 window.addEventListener('pointermove', e=>{
   if(!e.isPrimary || startX==null)return;
@@ -44,7 +53,7 @@ window.addEventListener('pointermove', e=>{
 function release(e) {
   if(!e.isPrimary || startX==null)return;
   startX=null;
-  if(e.type==='pointerup' && Math.abs(offset)>36)change(offset<0?1:-1);
+  if(e.type==='pointerup' && Math.abs(offset)>36)change(offset<0?1:-1,true);
   else {position(slides[current],0);position(slides[1-current],stage.clientWidth);offset=0}
   schedule();
 }
@@ -56,22 +65,29 @@ window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.k
 stage.addEventListener('focusin',()=>clearTimeout(timer));
 stage.addEventListener('focusout',()=>setTimeout(schedule));
 document.addEventListener('visibilitychange',schedule);
-async function intro() {
-  if(reduced.matches) return;
-  const overlay=document.createElement('div'); overlay.className='intro';overlay.setAttribute('aria-hidden','true');
-  const frames=[0,1,2,3].map(i=>{const img=new Image();img.src='assets/intro/screen-'+i+'.jpg';return img});
-  overlay.append(frames[0]); stage.append(overlay); let skip=false;
+function reveal(slide,delay=0){
+  if(reduced.matches)return;
+  const animate=(selector,frames,duration,extra)=>slide.querySelector(selector).animate(frames,{duration,delay:delay+extra,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+  animate('.mascot',[{transform:'translateY(25%) scale(.6)',opacity:0},{transform:'translateY(-3%) scale(1.05)',opacity:1,offset:.72},{transform:'none'}],560,0);
+  animate('h1 span',[{transform:'translateY(108%)'},{transform:'none'}],520,95);
+  animate('a',[{transform:'scale(.65)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.8},{transform:'none'}],360,230);
+}
+async function intro(){
+  if(reduced.matches)return;
+  const overlay=document.createElement('div');overlay.className='intro';overlay.setAttribute('aria-hidden','true');
+  const frames=[['06','pink'],['09','orange'],['24','green'],['01','purple']].map(([name,color])=>{
+    const img=new Image();img.src='assets/intro/'+name+'.webp';return {img,color};
+  });
+  let skip=false;
   overlay.onclick=()=>{skip=true;overlay.remove()};
-  try {
-    for(const frame of frames){
-      await frame.decode();
-      if(skip || reduced.matches)break;
-      overlay.replaceChildren(frame);stage.append(overlay);
+  stage.append(overlay);
+  try{
+    for(const {img,color} of frames){
+      await img.decode();if(skip || reduced.matches)break;
+      overlay.style.setProperty('--stripe','var(--'+color+')');overlay.replaceChildren(img);
+      img.animate([{transform:'scale(.72)'},{transform:'scale(1.055)',offset:.7},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
       await new Promise(resolve=>setTimeout(resolve,420));
     }
-  } finally {overlay.remove()}
+  }finally{overlay.remove();reveal(slides[current])}
 }
 intro().catch(()=>{}).finally(schedule);
-
-
-
