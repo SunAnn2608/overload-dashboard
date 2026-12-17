@@ -83,3 +83,24 @@ body.cover {
   .cover nav a,.cover nav a:last-child {width:75%;min-height:clamp(48px,10vw,76px);font-size:clamp(19px,5.4vw,36px)}
   .spine {font-size:7vw;overflow:hidden}
 }
+
+/* The cover stays in layout while the stickers play. */
+.cover.loading main,.cover.loading .spine {opacity:0}
+.cover .intro {
+  position:fixed;
+  inset:0;
+  display:grid;
+  place-items:center;
+  z-index:10;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.cover .intro img {
+  position:static;
+  grid-area:1/1;
+  width:min(66vw,46svh);
+  height:min(66vw,46svh);
+  transform:none;
+  object-fit:contain;
+}
+.cover .intro img[hidden] {display:none}
