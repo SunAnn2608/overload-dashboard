@@ -111,7 +111,7 @@ window.OVERLOAD_V4 = {
   ],
   },
   external:{student:{n:843,commonAgeN:750,ownCommonAgeN:7,ages:[18,19,20,21],rho:-0.0410723187,tau:-0.0342978782,studentAgeRho:0.0410723187,
-    byAge:[{age:18,ownN:1,predictedLoad:8.0887,studentN:110,studentMean:2.3455},{age:19,ownN:1,predictedLoad:7.5806,studentN:284,studentMean:2.5458},{age:20,ownN:1,predictedLoad:7.0726,studentN:234,studentMean:2.4359},{age:21,ownN:4,predictedLoad:6.5645,studentN:122,studentMean:2.6721}],
+    ageCoverage:[{age:18,ownN:1,studentN:110},{age:19,ownN:1,studentN:284},{age:20,ownN:1,studentN:234},{age:21,ownN:4,studentN:122},{age:23,ownN:1,studentN:0},{age:25,ownN:2,studentN:0}],byAge:[{age:18,ownN:1,predictedLoad:8.0887,studentN:110,studentMean:2.3455},{age:19,ownN:1,predictedLoad:7.5806,studentN:284,studentMean:2.5458},{age:20,ownN:1,predictedLoad:7.0726,studentN:234,studentMean:2.4359},{age:21,ownN:4,predictedLoad:6.5645,studentN:122,studentMean:2.6721}],
     ownRhoByScenario:{lower:-0.7173913043,mid:-0.7974142991,upper:-0.6923494971},
     externalSlopeRange:[-0.6774193548,-0.3387096774]},osmi:{raw:1836,selected:1463,paired:903,years:[2017,2018,2019,2020,2021],rho:0.3591432470,
     pairedMatrix:[[8,7,18,12],[5,44,125,181],[0,7,100,295],[0,3,4,94]],
