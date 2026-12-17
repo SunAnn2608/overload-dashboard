@@ -99,7 +99,7 @@ function ownV4(){
  const labels=['Контроль · fit','Контроль · LOO','A · fit','A · LOO','B · fit','B · LOO'];
  const metrics=rows.map((r,i)=>[labels[i], 'MAE '+formatMetric(r.mae)+'; MSE '+formatMetric(r.mse)+'; R² '+formatMetric(r.r2)]);
  metrics.forEach(([label,value],i)=>{const y=9+i*27;txt(svg,10,y+13,label);txt(svg,528,y+13,value,'end',{'font-size':12});line(svg,10,y+20,530,y+20,'gridline')});
- summaryPanel('Диагностика и ограничения','Тесты на выборке n = 12; индивидуальные наблюдения не публикуются',[
+ summaryPanel('Диагностика и ограничения','Тесты на n = 12. Остатки и Q–Q точки по отдельным интервью не публикуются из-за риска раскрытия; показаны агрегированные диагностики',[
   ['BP p · A / B',formatMetric(d.tests[0].bpP)+' / '+formatMetric(d.tests[1].bpP)],
   ['JB p · A / B',formatMetric(d.tests[0].jbP)+' / '+formatMetric(d.tests[1].jbP)],
   ['Cook max · A / B; выше порога',formatMetric(d.influence[0].maxCook)+' / '+formatMetric(d.influence[1].maxCook)+'; '+d.influence[0].highCook+' / '+d.influence[1].highCook],
