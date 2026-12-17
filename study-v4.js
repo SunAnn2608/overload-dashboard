@@ -1,6 +1,6 @@
 'use strict';
 /* v4 own-data overview. Only aggregated public outputs are rendered here. */
-let v4Correlation='pearson';
+let v4Correlation='pearson',v4Scenario='mid';
 function ownV4(){
  const d=OVERLOAD_V4.own;
  const waveOptions=[['all','Обе волны'],['1','Первая волна'],['2','Вторая волна']];
@@ -45,8 +45,19 @@ function ownV4(){
   ['B: нагрузка = 10,141 − 0,210 × возраст + 1,500 × учёба','n = 12'],
   ['Контроль: среднее обучающей выборки','6,792 балла']
  ]);
- const rows=d.metrics;
+ filter('scenario','Кодирование диапазонов',[
+  ['lower','Нижние границы'],['mid','Середины диапазонов'],['upper','Верхние границы']
+ ],v4Scenario,v=>v4Scenario=v);
+ const sensitivity=d.sensitivity.find(r=>r.scenario===v4Scenario);
  const formatMetric=v=>Number(v).toFixed(3).replace('.',',');
+ summaryPanel('Чувствительность модели A','Это диапазон результатов сценариев кодирования, а не доверительный интервал',[
+  ['Уравнение','y = '+formatMetric(sensitivity.intercept)+' '+(sensitivity.slope<0?'− ':'+ ')+formatMetric(Math.abs(sensitivity.slope))+' × возраст'],
+  ['ρ Спирмена',formatMetric(sensitivity.rho)],
+  ['MAE LOO, баллы',formatMetric(sensitivity.mae)],
+  ['MSE LOO, баллы²',formatMetric(sensitivity.mse)],
+  ['R² LOO',formatMetric(sensitivity.r2)]
+ ]);
+ const rows=d.metrics;
  const svg=panel('Сравнение моделей','MAE и MSE на обучении и при Leave-One-Out. R² показывается с отрицательными значениями.');
  const labels=['Контроль · fit','Контроль · LOO','A · fit','A · LOO','B · fit','B · LOO'];
  const metrics=rows.map((r,i)=>[labels[i], 'MAE '+formatMetric(r.mae)+'; MSE '+formatMetric(r.mse)+'; R² '+formatMetric(r.r2)]);
