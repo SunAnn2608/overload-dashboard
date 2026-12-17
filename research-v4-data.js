@@ -20,6 +20,11 @@ window.OVERLOAD_V4 = {
     {model:"A",koenkerBP:6.8160436289,bpP:0.0090342491,jb:0.2418308352,jbP:0.8861089057},
     {model:"B",koenkerBP:7.7267381275,bpP:0.0209971395,jb:0.4478677465,jbP:0.7993679922}
   ]},
+  sensitivity:[
+    {scenario:"lower",label:"Нижние границы",n:12,intercept:12.7581620314,slope:-0.2817412334,rho:-0.1868144401,mae:1.753527654997,mse:6.1585389138,r2:-0.5107829703},
+    {scenario:"mid",label:"Середины диапазонов",n:12,intercept:13.8542926239,slope:-0.3222490931,rho:-0.1783925681,mae:1.7381995806,mse:6.2731773323,r2:-0.4552356598},
+    {scenario:"upper",label:"Верхние границы",n:12,intercept:14.9504232164,slope:-0.3627569528,rho:-0.2115322736,mae:1.8510732303,mse:6.5368344338,r2:-0.4007502358}
+  ],
   coding:[
     {field:"Нарушение сна",eligible:40,yes:21,no:2,missing:17},
     {field:"Снижение концентрации",eligible:40,yes:18,no:0,missing:22},
