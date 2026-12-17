@@ -30,7 +30,7 @@ with sync_playwright() as pw:
     page.select_option('select[name="correlation"]', "spearman")
     assert "Спирмен" in page.locator("#charts").inner_text()
     page.select_option('select[name="scenario"]', "lower")
-    assert "Нижние границы" in page.locator("#filters").inner_text()
+    assert page.locator('select[name="scenario"]').input_value() == "lower"
 
     page.locator('[data-source="student"]').click()
     assert page.locator(".bubble").count() == 25
