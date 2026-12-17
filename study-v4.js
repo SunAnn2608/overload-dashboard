@@ -136,6 +136,21 @@ function osmiExtra(){
  });
  txt(chart,285,18,'ρ Спирмена','middle',{'font-size':11});
 }
+function validationExtra(){
+ const d=OVERLOAD_V4.external.student;
+ summaryPanel('Общие возрастные группы','Возраст 18–21; собственные интервью и Student показаны раздельно',d.byAge.map(r=>[
+  String(r.age)+' лет','Own n='+r.ownN+' · Student n='+r.studentN
+ ]));
+ summaryPanel('Средние значения по возрасту','Шкалы не объединяются: Own — прогноз 0–10; Student — среднее 1–5',d.byAge.map(r=>[
+  String(r.age)+' лет',r.predictedLoad.toFixed(2)+' / 10 · '+r.studentMean.toFixed(2)+' / 5'
+ ]));
+ summaryPanel('Ранговое сопоставление','Разные шкалы и уровни наблюдения; это внешнее сопоставление, не оценка общей ошибки',[
+  ['Own · 7 интервью, нижние / средние / верхние',fixed(d.ownRhoByScenario.lower,3)+' / '+fixed(d.ownRhoByScenario.mid,3)+' / '+fixed(d.ownRhoByScenario.upper,3)],
+  ['Student · возраст и перегруженность, n=750',fixed(d.studentAgeRho,3)],
+  ['Перенос ранжирования · 7 → 750, ρ / τ-b',fixed(d.rho,3)+' / '+fixed(d.tau,3)],
+  ['Наклон по сценариям кодирования',fixed(d.externalSlopeRange[0],3)+' … '+fixed(d.externalSlopeRange[1],3)]
+ ]);
+}
 about.own=['Собственный датасет','Основной источник: 40 записей интервью; регрессионная подвыборка — 12 записей.'];
 about.student=['Внешний источник: Student Stress Monitoring','843 анкеты; используется для сопоставления, не для основных регрессионных моделей.'];
 about.osmi=['Внешний источник: OSMI 2017–2021','1 463 отобранные анкеты; парные ответы по вопросам влияния на работу — 903.'];
@@ -143,7 +158,7 @@ about.compare=['Валидация и внешнее сопоставление'
 window.studyViews.own=ownV4;
 window.studyViews.student=student;
 window.studyViews.osmi=()=>{osmi();osmiExtra();};
-window.studyViews.compare=compare;
+window.studyViews.compare=()=>{compare();validationExtra();};
 
 // Re-render once the v4 view overrides are registered.
 render();
