@@ -44,7 +44,7 @@ function ownV4(){
  const cellColor=v=>v>=0?'#ff8a00':'#8747da';
  for(let i=0;i<3;i++){
   txt(heat,x0-8,y0+i*cell+27,names[i],'end');
-  txt(heat,x0+i*cell+25,182,names[i],'middle');
+  txt(heat,x0+i*cell+25,174,names[i],'middle');
   for(let j=0;j<3;j++){
    const v=matrix.values[i][j],x=x0+j*cell,y=y0+i*cell;
    const cellRect=rect(heat,x,y,50,48,cellColor(v),{opacity:.12+.72*Math.abs(v),stroke:'#555','stroke-width':.6,tabindex:0,role:'img','aria-label':(v4Correlation==='pearson'?'Пирсон':'Спирмен')+' '+names[i]+' / '+names[j]+': '+fixed(v,3)});
@@ -67,7 +67,7 @@ function ownV4(){
  ]);
  const xx=age=>54+(age-18)*56.5,yy=value=>158-value*11.5;
  for(let v=0;v<=12;v+=2){line(curves,48,yy(v),520,yy(v),'gridline');txt(curves,40,yy(v)+4,v,'end');}
- for(let age=18;age<=26;age+=2){const x=xx(age);line(curves,x,18,x,158,'gridline');txt(curves,x,176,age,'middle');}
+ for(let age=18;age<=26;age+=2){const x=xx(age);line(curves,x,18,x,158,'gridline');txt(curves,x,168,age,'middle');}
  const drawCurve=(curve,color)=>{
   const upper=curve.hi.map((v,i)=>xx(d.regressionLines.ages[i])+','+yy(v));
   const lower=[...curve.lo].reverse().map((v,i)=>xx(d.regressionLines.ages[curve.lo.length-1-i])+','+yy(v));
@@ -79,7 +79,7 @@ function ownV4(){
  drawCurve(curvesData.B0,P.purple);
  drawCurve(curvesData.B1,P.green);
  txt(curves,8,90,'Нагрузка, баллы 0–10','middle',{transform:'rotate(-90 8 90)','font-size':11});
- txt(curves,285,187,'Возраст, лет','middle');
+ txt(curves,285,183,'Возраст, лет','middle');
 
 
  summaryPanel('Чувствительность модели A','Это диапазон результатов сценариев кодирования, а не доверительный интервал',[
@@ -136,7 +136,7 @@ function osmiExtra(){
   rect(chart,x,base-h,42,h,P.green,{opacity:.8});
   txt(chart,x+21,base-h-7,r.rho.toFixed(3),'middle',{'font-size':11,'font-weight':700});
   txt(chart,x+21,164,r.year,'middle');
-  txt(chart,x+21,180,'n='+r.paired,'middle',{'font-size':10});
+  txt(chart,x+21,176,'n='+r.paired,'middle',{'font-size':10});
  });
  txt(chart,285,18,'ρ Спирмена','middle',{'font-size':11});
 }
