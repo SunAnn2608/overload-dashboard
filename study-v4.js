@@ -82,7 +82,7 @@ function ownV4(){
  ]);
  const range=d.scenarioRange;
  summaryPanel('Полный диапазон 32 комбинаций кодирования','Минимум — максимум; не доверительный интервал',[
-  ['Наклон модели A',formatMetric(range.slope[0])+' … '+formatMetric(range.slope[1])],
+  ['Свободный член / наклон A',formatMetric(range.intercept[0])+' … '+formatMetric(range.intercept[1])+' / '+formatMetric(range.slope[0])+' … '+formatMetric(range.slope[1])],
   ['ρ Спирмена',formatMetric(range.rho[0])+' … '+formatMetric(range.rho[1])],
   ['MAE / MSE LOO',formatMetric(range.mae[0])+' … '+formatMetric(range.mae[1])+' / '+formatMetric(range.mse[0])+' … '+formatMetric(range.mse[1])],
   ['R² LOO',formatMetric(range.r2loo[0])+' … '+formatMetric(range.r2loo[1])]
