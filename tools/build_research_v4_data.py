@@ -41,6 +41,8 @@ def main() -> None:
         codes = read_csv('results', 'own_codes')
         wave_codes = read_csv('results', 'context_wave_codes')
         pairwise_rows = read_csv('results', 'own_pairs_with_load')
+        pearson_source = read_csv('results', 'own_pearson')
+        spearman_source = read_csv('results', 'own_spearman')
         coefficients = read_csv('results', 'own_coefficients')
         all_metrics = read_csv('results', 'own_all_scenarios')
         sensitivity_rows = read_csv('results', 'own_regression_scenarios')
@@ -100,6 +102,12 @@ def main() -> None:
         if method == 'pearson': return np.corrcoef(matrix, rowvar=False).tolist()
         return stats.spearmanr(matrix, axis=0).statistic.tolist()
     correlation_scenarios = {s: {m: corr_matrix(y, m) for m in ('pearson', 'spearman')} for s, y in scenarios.items()}
+    # Reconcile the midpoint matrix with the archived CSV before publishing.
+    labels_check = ['Возраст', 'Учёба', 'Нагрузка']
+    for method, source_rows in [('pearson', pearson_source), ('spearman', spearman_source)]:
+        for row_index, row in enumerate(source_rows):
+            for column_index, label in enumerate(labels_check):
+                assert abs(float(row[label]) - correlation_scenarios['mid'][method][row_index][column_index]) < 1e-7
     pairwise_scenarios = {}
     for scenario, y in scenarios.items():
         rows = [{'variable': 'Возраст и нагрузка', 'n': 12, 'rho': float(stats.spearmanr(ages, y).statistic)}]
@@ -107,6 +115,12 @@ def main() -> None:
             mask = np.array([r[key] is not None for r in q])
             values = np.array([r[key] for r in q if r[key] is not None])
             rows.append({'variable': label, 'n': int(mask.sum()), 'rho': float(stats.spearmanr(values, y[mask]).statistic)})
+        if scenario == 'mid':
+            for key, source_name in [('age', 'age'), ('sleep', 'sleep'), ('rest', 'rest')]:
+                source = next(r for r in pairwise_rows if r['group'] == 'wave1' and r['variable'] == source_name)
+                computed = next(r for r in rows if r['variable'].startswith({'age':'Возраст','sleep':'Нарушение','rest':'Прерывание'}[key]))
+                assert i(source, 'n') == computed['n']
+                assert abs(f(source, 'rho') - computed['rho']) < 1e-7
         pairwise_scenarios[scenario] = rows
 
     def fit_betas(y):
