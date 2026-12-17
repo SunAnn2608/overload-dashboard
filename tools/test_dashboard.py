@@ -8,7 +8,9 @@ from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 public_data = (root / "research-v4-data.js").read_text(encoding="utf-8")
+builder_source = (root / "tools" / "build_research_v4_data.py").read_text(encoding="utf-8")
 assert "W1-" not in public_data and "W2-" not in public_data
+assert "W1-" not in builder_source and "W2-" not in builder_source
 assert "transcript" not in public_data.lower()
 url = (root / "issledovanie-dataseta.html").as_uri()
 with sync_playwright() as pw:
