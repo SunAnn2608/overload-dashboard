@@ -48,16 +48,39 @@ function student(){
  const points=(d,k)=>d.map(t=>t[0]+','+t[k]).join(' ');
  add(s,'polygon',{points:points(series,2)+' '+points([...series].reverse(),3),fill:'#8747da',opacity:.14,'pointer-events':'none'});
  add(s,'polyline',{points:points(series,1),stroke:'#171217','stroke-width':2,fill:'none','pointer-events':'none'});
- s=panel('Матрица корреляций','Пирсон на обучении. Чем сильнее связь, тем краснее ячейка');
+ s=panel('Матрица корреляций','Пирсон на обучающей выборке, цвет показывает силу связи по модулю');
+ // Four vertical stops from the Pearson matrix in slide 09.
+ const samples={
+  '0.019':['#fff58a','#fff589','#fff27e','#ffed70'],
+  '0.024':['#fff58a','#fff487','#fff17d','#ffed6e'],
+  '0.119':['#ffef76','#ffeb68','#ffe85d','#ffe44e'],
+  '0.124':['#ffef75','#ffeb66','#ffe85b','#ffe34d'],
+  '0.132':['#ffee72','#ffea63','#ffe759','#ffe34a'],
+  '1.000':['#ff402e','#ff3435','#ff3038','#ff3038']
+ };
+ const gradient=(id,colors)=>{
+  const g=add(s.querySelector('defs'),'linearGradient',{id,x1:0,x2:0,y1:0,y2:1});
+  colors.forEach((color,n)=>add(g,'stop',{offset:n/3,'stop-color':color}));
+  return 'url(#'+id+')';
+ };
+ rect(s,462,4,13,151,gradient('pearson-scale',['#ff3038','#ff8a00','#ffd51b','#fff58a']),{stroke:'#333','stroke-width':0.5});
+ ['1','0,75','0,5','0,25','0'].forEach((label,i)=>{
+  line(s,475,4+i*37.75,480,4+i*37.75);
+  txt(s,484,9+i*37.75,label);
+ });
  const means=fields.map((_,i)=>sum(train,r=>r.v[i])/count(train));
  const cov=(i,k)=>sum(train,r=>(r.v[i]-means[i])*(r.v[k]-means[k]));
  for(let i=0;i<4;i++){
-  txt(s,113,28+i*38,short[i],'end');txt(s,169+i*98,179,short[i],'middle');
+  txt(s,102,28+i*38,short[i],'end');txt(s,150+i*84,179,short[i],'middle');
   for(let k=0;k<4;k++){
    const corr=cov(i,k)/Math.sqrt(cov(i,i)*cov(k,k));
-   const cell=rect(s,120+98*k,4+i*38,97,37,heatColor(1+4*Math.sqrt(Math.min(1,Math.abs(corr)))));
+   const strength=Math.min(1,Math.abs(corr));
+   // Filtered subsets use the same local range on the linear fire scale.
+   const colors=samples[strength.toFixed(3)] ?? [-.06,-.017,.017,.06].map(d=>
+    heatColor(1+4*Math.max(0,Math.min(1,strength+d))));
+   const cell=rect(s,108+84*k,4+i*38,83,37,gradient('pearson-'+i+'-'+k,colors));
    mark(cell,fields[i]+' / '+fields[k]+': '+fixed(corr),()=>{study.feature=i===3?(k===3?j:k):i;study.focus=null;render()});
-   txt(s,169+k*98,28+i*38,fixed(corr),'middle');
+   txt(s,150+k*84,28+i*38,fixed(corr),'middle');
   }
  }
  const focus=train.filter(r=>r.v[j]+'-'+r.y===study.focus);
