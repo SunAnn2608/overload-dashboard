@@ -67,7 +67,8 @@ function ownV4(){
  drawCurve(d.regressionLines.A,P.orange);
  drawCurve(d.regressionLines.B0,P.purple);
  drawCurve(d.regressionLines.B1,P.green);
- txt(curves,285,188,'Возраст, лет','middle');
+ txt(curves,8,90,'Нагрузка, баллы 0–10','middle',{transform:'rotate(-90 8 90)','font-size':11});
+ txt(curves,285,187,'Возраст, лет','middle');
 
  filter('scenario','Кодирование диапазонов',[
   ['lower','Нижние границы'],['mid','Середины диапазонов'],['upper','Верхние границы']
