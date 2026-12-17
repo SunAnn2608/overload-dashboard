@@ -2,7 +2,7 @@
    No interview IDs, row-level predictions, transcripts, or individual profiles. */
 window.OVERLOAD_V4 = {
   version:"4",
-  own:{n:40,waves:[20,20],loadN:12,models:{
+  own:{n:40,waves:[20,20],loadN:12,profile:{n:40,meanAge:23.775,sdAge:6.3265314352,medianAge:22,minAge:18,maxAge:49},models:{
     control:{intercept:6.7916666667,age:0,study:0},
     A:{intercept:13.8542926239,age:-0.3222490931,study:0},
     B:{intercept:10.1408317580,age:-0.2098298677,study:1.4995274102}
