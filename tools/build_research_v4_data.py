@@ -251,6 +251,8 @@ def main() -> None:
     osmi_mapping_years = sorted({i(r, 'year') for r in osmi_mapping})
     osmi_mapped_fields = [field for field in ('tech_role', 'age', 'interference_treated', 'interference_untreated')
                           if any(r['field'] == field for r in osmi_mapping)]
+    assert osmi_mapping_years == [2017, 2018, 2019, 2020, 2021]
+    assert len(osmi_mapped_fields) == 4
 
     public = {
       'version': '4',
