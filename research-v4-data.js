@@ -92,6 +92,7 @@ window.OVERLOAD_V4 = {
     {context:"Рабочий контекст",wave1:6,wave2:10,n:16},
     {context:"Статус не уточнён",wave1:0,wave2:8,n:8}
   ],
+  codingPairN:{labels:["Сон","Конц.","Отдых","Стресс","Восст.","Паузы"],values:[[23,11,18,16,17,5],[11,18,10,11,12,8],[18,10,28,17,21,5],[16,11,17,24,18,6],[17,12,21,18,24,4],[5,8,5,6,4,13]]},
   codingSensitivity:[
  {field:"Нарушение сна",all:{eligible:40,known:23,share:.575},withoutW1:{eligible:38,known:21,share:.552632},withoutW2:{eligible:38,known:22,share:.578947}},
  {field:"Снижение концентрации",all:{eligible:40,known:18,share:.45},withoutW1:{eligible:38,known:18,share:.473684},withoutW2:{eligible:38,known:16,share:.421053}},
