@@ -27,6 +27,10 @@ function ownV4(){
   txt(coding,530,y+13,r.yes+' / '+r.no+' / '+r.missing+' · n='+r.eligible,'end',{'font-size':12});
   line(coding,10,y+20,530,y+20,'gridline');
  });
+ if(S.wave==='2'){
+  const unavailable=panel('Количественные модели и корреляции','Во второй волне числовые оценки нагрузки не собирались; расчёты на этой подвыборке недоступны.');
+  txt(unavailable,270,92,'Недостаточно данных для расчёта','middle');
+ } else {
  filter('correlation','Метод корреляции',[['pearson','Пирсон'],['spearman','Спирмен']],v4Correlation,v=>v4Correlation=v);
  const matrix=d.correlation[v4Correlation],names=matrix.labels;
  const heat=panel('Корреляции собственных данных', (v4Correlation==='pearson'?'Пирсон':'Спирмен')+'. Числа показывают знак и величину коэффициента; n = 12 парных наблюдений.');
