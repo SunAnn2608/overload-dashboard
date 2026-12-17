@@ -96,6 +96,7 @@ with sync_playwright() as pw:
     validation_text = page.locator("#charts").text_content().replace("\xa0", " ")
     assert "Прогноз собственной нагрузки по возрасту" in validation_text
     assert "Средняя оценка Student по возрасту" in validation_text
+    assert "Покрытие возрастов по источникам" in validation_text
 
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
