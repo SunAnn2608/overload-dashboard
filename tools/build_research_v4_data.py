@@ -44,6 +44,7 @@ def main() -> None:
         codes = read_csv('results', 'own_codes')
         wave_codes = read_csv('results', 'context_wave_codes')
         pairwise_rows = read_csv('results', 'own_pairs_with_load')
+        pair_n_rows = read_csv('results', 'own_pair_n')
         pearson_source = read_csv('results', 'own_pearson')
         spearman_source = read_csv('results', 'own_spearman')
         coefficients = read_csv('results', 'own_coefficients')
@@ -213,6 +214,11 @@ def main() -> None:
         target = repeat_aggregate[(row['field'], scenario_names[row['scenario']])]
         for key in ('eligible', 'yes', 'no', 'missing'):
             target[key] += i(row, key)
+    pair_labels = ['sleep_disruption','concentration_decline','rest_interrupted','stress_or_tension','recovery_practices_used','regular_planned_breaks']
+    pair_short = ['Сон','Конц.','Отдых','Стресс','Восст.','Паузы']
+    pair_n_map = {r['index']: r for r in pair_n_rows}
+    coding_pair_n = {'labels': pair_short,
+                     'values': [[i(pair_n_map[row], col) for col in pair_labels] for row in pair_labels]}
     coding_sensitivity = []
     for field in LABELS:
         item = {'field': LABELS[field]}
@@ -255,7 +261,7 @@ def main() -> None:
         'metrics': metrics_mid, 'tests': tests, 'influence': influence,
         'sensitivity': sensitivity, 'scenarioRange': scenario_range, 'endpointRange': endpoint_range,
         'codingByWave': coding_by_wave, 'contexts': contexts_public, 'coding': coding_public,
-        'codingSensitivity': coding_sensitivity,
+        'codingSensitivity': coding_sensitivity, 'codingPairN': coding_pair_n,
       },
       'external': {
         'student': {'n': i(student_source, 'selected'), 'commonAgeN': i(common('Student, общие возрасты'), 'n'),
