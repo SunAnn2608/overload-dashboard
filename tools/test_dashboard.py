@@ -45,11 +45,16 @@ with sync_playwright() as pw:
     assert page.locator(".bubble").evaluate_all(
         "(es) => es.reduce((n,e) => n + Number(e.dataset.count), 0)"
     ) == 843
+    assert "Паспорт Student" in page.locator("#charts").inner_text()
 
     page.locator('[data-source="osmi"]').click()
-    assert page.locator(".panel").count() >= 4
+    assert page.locator(".panel").count() >= 6
+    assert "Парные ответы OSMI" in page.locator("#charts").inner_text()
+    assert "Паспорт OSMI" in page.locator("#charts").inner_text()
+
     page.locator('[data-source="compare"]').click()
-    assert page.locator(".panel").count() >= 4
+    assert page.locator(".panel").count() >= 7
+    assert "Матрица сопоставимости источников" in page.locator("#charts").inner_text()
 
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
