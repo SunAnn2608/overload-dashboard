@@ -21,7 +21,7 @@ function ownV4(){
   r.context,S.wave==='1'?r.wave1:S.wave==='2'?r.wave2:r.n
  ]));
  const coding=panel('Кодировка интервью','Да / нет / не зафиксировано. Знаменатель показан отдельно; плановые паузы доступны только в первой волне.');
- d.coding.forEach((r,i)=>{
+ (S.wave==='all'?d.coding:d.codingByWave[S.wave]).forEach((r,i)=>{
   const y=15+i*27;
   txt(coding,10,y+13,r.field);
   txt(coding,530,y+13,r.yes+' / '+r.no+' / '+r.missing+' · n='+r.eligible,'end',{'font-size':12});
