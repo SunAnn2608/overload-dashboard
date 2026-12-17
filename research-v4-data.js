@@ -73,6 +73,8 @@ window.OVERLOAD_V4 = {
     {field:"Регулярные плановые паузы",eligible:20,yes:1,no:12,missing:7}
   ],
   },
-  external:{student:{n:843,commonAgeN:750,ownCommonAgeN:7,ages:[18,19,20,21],rho:-0.0410723187,tau:-0.0342978782},osmi:{raw:1836,selected:1463,paired:903,years:[2017,2018,2019,2020,2021],rho:0.3591432470}},
+  external:{student:{n:843,commonAgeN:750,ownCommonAgeN:7,ages:[18,19,20,21],rho:-0.0410723187,tau:-0.0342978782},osmi:{raw:1836,selected:1463,paired:903,years:[2017,2018,2019,2020,2021],rho:0.3591432470,
+    pairedMatrix:[[8,7,18,12],[5,44,125,181],[0,7,100,295],[0,3,4,94]],
+    rankByYear:[{year:2017,eligible:595,paired:370,excluded:225,rho:0.3238887896},{year:2018,eligible:346,paired:213,excluded:133,rho:0.3905412260},{year:2019,eligible:282,paired:173,excluded:109,rho:0.4229820304},{year:2020,eligible:141,paired:78,excluded:63,rho:0.5016944461},{year:2021,eligible:99,paired:69,excluded:30,rho:0.1854649023}]}},
   caveats:["40 — число записей интервью, не число уникальных участников.","Числовая регрессионная выборка содержит 12 записей первой волны.","Модель A: возраст; модель B: возраст и индикатор учёбы.","Student и OSMI — внешние источники; их шкалы не объединяются с собственной шкалой 0–10.","Парные ответы OSMI: 903; это не экспериментальная оценка эффективности лечения."]
 };
