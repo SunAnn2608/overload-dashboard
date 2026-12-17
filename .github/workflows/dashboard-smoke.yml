@@ -3,8 +3,7 @@ name: Dashboard smoke tests
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main, overload-v4-research-alignment]
+  workflow_dispatch:
 
 jobs:
   smoke:
