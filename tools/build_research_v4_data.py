@@ -7,6 +7,7 @@ Only aggregate results are serialized; interview IDs and row-level outputs are n
 """
 from __future__ import annotations
 import argparse, csv, io, json, zipfile
+from collections import defaultdict
 from pathlib import Path
 import numpy as np
 from scipy import stats
@@ -39,6 +40,7 @@ def main() -> None:
         sources = read_csv('results', 'sources')
         contexts = read_csv('results', 'contexts')
         profile_rows = read_csv('results', 'profile')
+        repeat_rows = read_csv('results', 'repeat_sensitivity')
         codes = read_csv('results', 'own_codes')
         wave_codes = read_csv('results', 'context_wave_codes')
         pairwise_rows = read_csv('results', 'own_pairs_with_load')
@@ -201,6 +203,21 @@ def main() -> None:
     coding_public = [{'field': LABELS[r['field']], 'eligible': i(r, 'eligible'), 'yes': i(r, 'yes'), 'no': i(r, 'no'), 'missing': i(r, 'missing')} for r in codes]
     coding_by_wave = {wave: [{'field': LABELS[r['field']], 'eligible': i(r, 'eligible'), 'yes': i(r, 'yes'), 'no': i(r, 'no'), 'missing': i(r, 'missing')}
                              for r in wave_codes if r['wave'] == wave] for wave in ('1', '2')}
+    repeat_aggregate = defaultdict(lambda: {'eligible': 0, 'yes': 0, 'no': 0, 'missing': 0})
+    scenario_names = {'Все записи': 'all', 'Без двух записей W1': 'withoutW1', 'Без двух записей W2': 'withoutW2'}
+    for row in repeat_rows:
+        target = repeat_aggregate[(row['field'], scenario_names[row['scenario']])]
+        for key in ('eligible', 'yes', 'no', 'missing'):
+            target[key] += i(row, key)
+    coding_sensitivity = []
+    for field in LABELS:
+        item = {'field': LABELS[field]}
+        for scenario in ('all', 'withoutW1', 'withoutW2'):
+            values = repeat_aggregate[(field, scenario)]
+            known = values['yes'] + values['no']
+            item[scenario] = {'eligible': values['eligible'], 'known': known,
+                              'share': known / values['eligible'] if values['eligible'] else None}
+        coding_sensitivity.append(item)
     labels = ['Возраст', 'Учёба', 'Нагрузка']
     pair_counts = [[12, 12, 12], [12, 12, 12], [12, 12, 12]]
     profile = {r['stat']: r for r in profile_rows}
@@ -234,6 +251,7 @@ def main() -> None:
         'metrics': metrics_mid, 'tests': tests, 'influence': influence,
         'sensitivity': sensitivity, 'scenarioRange': scenario_range,
         'codingByWave': coding_by_wave, 'contexts': contexts_public, 'coding': coding_public,
+        'codingSensitivity': coding_sensitivity,
       },
       'external': {
         'student': {'n': i(student_source, 'selected'), 'commonAgeN': i(common('Student, общие возрасты'), 'n'),
