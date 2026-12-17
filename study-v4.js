@@ -173,6 +173,17 @@ function validationExtra(){
  summaryPanel('Общие возрастные группы','Возраст 18–21; собственные интервью и Student показаны раздельно',d.byAge.map(r=>[
   String(r.age)+' лет','Own n='+r.ownN+' · Student n='+r.studentN
  ]));
+ const coverage=panel('Покрытие возрастов по источникам','Общие возрастные группы — 18–21 год. Возрасты 23 и 25 представлены только в Own.');
+ txt(coverage,95,20,'Возраст','middle',{'font-size':11,'font-weight':700});
+ txt(coverage,265,20,'Own · n','middle',{'font-size':11,'font-weight':700});
+ txt(coverage,440,20,'Student · n','middle',{'font-size':11,'font-weight':700});
+ d.ageCoverage.forEach((r,i)=>{
+  const y=30+i*25;
+  rect(coverage,35,y,470,21,i%2?'#fff2f8':'#fffae6',{opacity:.7});
+  txt(coverage,95,y+15,r.age+' лет','middle');
+  txt(coverage,265,y+15,r.ownN,'middle',{'font-weight':700});
+  txt(coverage,440,y+15,r.studentN,'middle',{'font-weight':700});
+ });
  summaryPanel('Средние значения по возрасту','Шкалы не объединяются: Own — прогноз 0–10; Student — среднее 1–5',d.byAge.map(r=>[
   String(r.age)+' лет',r.predictedLoad.toFixed(2)+' / 10 · '+r.studentMean.toFixed(2)+' / 5'
  ]));
