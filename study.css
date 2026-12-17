@@ -1,0 +1,35 @@
+body{background-image:var(--rose)}
+.side-label{background:linear-gradient(90deg,#ffd51b,#ff8a00)}
+.dashboard.study .filters{gap:.5vw}
+.study .filter{display:block}
+.study .filter:after{display:none}
+.study .filter select{width:auto;contain:none;min-width:8vw;border-color:#555;font-family:var(--display);padding-inline:.7vw}
+.study .filter select[name=feature]{min-width:11vw}
+.study .filter select[name=group]{min-width:10vw}
+.study .selection{margin:0}
+.study .hint{display:none}
+.study .panel svg text{font-size:13px}
+.study svg [role=img]:focus{outline:2px solid #8747da}
+@media(min-width:1051px){
+ .dashboard.study .filters{flex-wrap:nowrap}
+ .study .filter select,.study .reset{font-size:min(1.45vw,2.4dvh)}
+ .study .panel .note{margin:0}
+ .study .panel h3{white-space:nowrap}
+ .study .filter select[name=feature]{width:11.2vw}
+ .study .filter select[name=group]{width:11vw}
+ .study .filter select[name=model]{width:8.7vw}
+ .study .panel{border-color:#d6d3d5}
+}
+@media(max-width:1050px){
+ .study .filters{display:flex;flex-wrap:wrap;gap:6px}
+ .study .filter select{font-size:17px;font-weight:700;min-height:34px;padding:4px 8px}
+ .study .panel svg{max-height:none}
+ .study .panel .legend{position:static}
+}
+@media(max-width:760px){
+ .study .charts{grid-template-columns:1fr}
+ .study .panel svg text{font-size:16px}
+ .study .filters{gap:4px}
+ .study .filter select{font-size:15px}
+}
+:root{--body:Arial,sans-serif}
