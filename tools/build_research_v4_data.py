@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Build the disclosure-reviewed public Overload v4 data layer from the research ZIP.
+
+Usage: python tools/build_research_v4_data.py /path/to/Overload_research_v4.zip
+Requires numpy and scipy, which are used by the research notebook.
+Only aggregate results are serialized; interview IDs and row-level outputs are never written.
+"""
+from __future__ import annotations
+import argparse, csv, io, json, zipfile
+from pathlib import Path
+import numpy as np
+from scipy import stats
+
+LABELS = {
+    'sleep_disruption': 'Нарушение сна',
+    'concentration_decline': 'Снижение концентрации',
+    'rest_interrupted': 'Прерывание отдыха',
+    'stress_or_tension': 'Стресс или напряжение',
+    'recovery_practices_used': 'Практики восстановления',
+    'regular_planned_breaks': 'Регулярные плановые паузы',
+}
+SCENARIOS = {'lower': '00000', 'mid': 'mid', 'upper': '11111'}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument('archive', type=Path, help='Overload research v4 ZIP archive')
+    parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1] / 'research-v4-data.js')
+    args = parser.parse_args()
+    with zipfile.ZipFile(args.archive) as zf:
+        names = set(zf.namelist())
+        def read_csv(folder: str, name: str) -> list[dict[str, str]]:
+            path = f'Research/{folder}/{name}.csv'
+            if path not in names:
+                raise FileNotFoundError(path)
+            with zf.open(path) as raw:
+                return list(csv.DictReader(io.TextIOWrapper(raw, encoding='utf-8-sig', newline='')))
+
+        sources = read_csv('results', 'sources')
+        contexts = read_csv('results', 'contexts')
+        codes = read_csv('results', 'own_codes')
+        wave_codes = read_csv('results', 'context_wave_codes')
+        pairwise_rows = read_csv('results', 'own_pairs_with_load')
+        coefficients = read_csv('results', 'own_coefficients')
+        all_metrics = read_csv('results', 'own_all_scenarios')
+        sensitivity_rows = read_csv('results', 'own_regression_scenarios')
+        tests_rows = read_csv('results', 'own_tests')
+        influence_a = read_csv('results', 'own_influence_A')
+        influence_b = read_csv('results', 'own_influence_B')
+        age_common = read_csv('results', 'age_common')
+        rank_by_age = read_csv('results', 'external_rank_by_age')
+        transfer_scenarios = read_csv('results', 'external_rank_scenarios')
+        osmi_rank = read_csv('results', 'osmi_rank')
+        osmi_matrix = read_csv('results', 'osmi_paired_counts')
+        own_interviews = read_csv('data', 'own_interviews')
+        load_scores = read_csv('data', 'own_load_scores')
+
+    def f(row, key): return float(row[key])
+    def i(row, key): return int(float(row[key]))
+    def source(name): return next(r for r in sources if r['source'] == name)
+    own_source, student_source, osmi_source = source('Own'), source('Student'), source('OSMI')
+    assert i(own_source, 'raw') == 40
+    assert i(student_source, 'selected') == 843
+    assert (i(osmi_source, 'raw'), i(osmi_source, 'selected'), i(osmi_source, 'age_n')) == (1836, 1463, 1461)
+
+    def context(row):
+        segment, wave = row['segment_original'].strip(), int(row['wave'])
+        if wave == 1:
+            if segment == 'Работающие студенты': return 'Учёба и работа'
+            if segment == 'Студентка-активистка': return 'Учёба указана'
+            if segment == 'Сотрудники/ специалисты' or 'сейчас: Предприниматель' in segment: return 'Рабочий контекст'
+        if wave == 2:
+            if row['id'] in ['W2-05', 'W2-06']: return 'Учёба и работа'
+            if segment.startswith('Сегмент B'): return 'Статус не уточнён'
+            if segment.startswith(('Сегмент A', 'Сегмент C', 'Сегмент D')): return 'Рабочий контекст'
+        raise ValueError(f'Unmapped context in wave {wave}')
+
+    context_by_id = {r['id']: context(r) for r in own_interviews}
+    interview_by_id = {r['id']: r for r in own_interviews}
+    q = []
+    for score in load_scores:
+        if score['scope'] != 'current' or int(score['wave']) != 1: continue
+        low, high = float(score['low']), float(score['high'])
+        if not (0 <= low <= high <= 10): continue
+        own = interview_by_id[score['id']]
+        q.append({'age': float(own['age_years']),
+                  'study': int(context_by_id[own['id']] in ('Учёба указана', 'Учёба и работа')),
+                  'low': low, 'high': high,
+                  'sleep': None if own['sleep_disruption'] == '' else float(own['sleep_disruption']),
+                  'rest': None if own['rest_interrupted'] == '' else float(own['rest_interrupted'])})
+    assert len(q) == 12
+    ages = np.array([r['age'] for r in q], dtype=float)
+    study = np.array([r['study'] for r in q], dtype=float)
+    lows = np.array([r['low'] for r in q], dtype=float)
+    highs = np.array([r['high'] for r in q], dtype=float)
+    scenarios = {'lower': lows, 'mid': (lows + highs) / 2, 'upper': highs}
+
+    def corr_matrix(y, method):
+        matrix = np.column_stack([ages, study, y])
+        if method == 'pearson': return np.corrcoef(matrix, rowvar=False).tolist()
+        return stats.spearmanr(matrix, axis=0).statistic.tolist()
+    correlation_scenarios = {s: {m: corr_matrix(y, m) for m in ('pearson', 'spearman')} for s, y in scenarios.items()}
+    pairwise_scenarios = {}
+    for scenario, y in scenarios.items():
+        rows = [{'variable': 'Возраст и нагрузка', 'n': 12, 'rho': float(stats.spearmanr(ages, y).statistic)}]
+        for key, label in [('sleep', 'Нарушение сна и нагрузка'), ('rest', 'Прерывание отдыха и нагрузка')]:
+            mask = np.array([r[key] is not None for r in q])
+            values = np.array([r[key] for r in q if r[key] is not None])
+            rows.append({'variable': label, 'n': int(mask.sum()), 'rho': float(stats.spearmanr(values, y[mask]).statistic)})
+        pairwise_scenarios[scenario] = rows
+
+    def fit_betas(y):
+        xa = np.column_stack([np.ones(12), ages])
+        xb = np.column_stack([np.ones(12), ages, study])
+        return {'control': [float(np.mean(y))], 'A': np.linalg.lstsq(xa, y, rcond=None)[0].tolist(),
+                'B': np.linalg.lstsq(xb, y, rcond=None)[0].tolist()}
+    scenario_data = {}
+    for scenario in scenarios:
+        code = SCENARIOS[scenario]
+        y = scenarios[scenario]
+        metrics = []
+        for model in ('Контроль', 'A', 'B'):
+            for sample in ('fit', 'LOO'):
+                row = next(r for r in all_metrics if r['model'] == model and r['sample'] == sample and r['scenario'] == code)
+                metrics.append({'model': model, 'sample': sample, 'n': i(row, 'n'),
+                                'mae': f(row, 'MAE'), 'mse': f(row, 'MSE'), 'r2': f(row, 'R2')})
+        scenario_data[scenario] = {'betas': fit_betas(y), 'controlMean': float(np.mean(y)), 'metrics': metrics}
+
+    regression_lines = {'ages': list(range(18, 27))}
+    for scenario, y in scenarios.items():
+        lines = {}
+        for tag, x, groups in [('A', np.column_stack([np.ones(12), ages]), [0]),
+                               ('B', np.column_stack([np.ones(12), ages, study]), [0, 1])]:
+            beta = np.linalg.lstsq(x, y, rcond=None)[0]
+            residual = y - x @ beta
+            df = len(y) - x.shape[1]
+            sigma2 = float(residual @ residual / df)
+            inv = np.linalg.inv(x.T @ x)
+            critical = float(stats.t.ppf(.975, df))
+            for group in groups:
+                fit, lo, hi = [], [], []
+                for age in range(18, 27):
+                    vector = np.array([1, age] + ([group] if tag == 'B' else []), dtype=float)
+                    prediction = float(vector @ beta)
+                    se = float(np.sqrt(sigma2 * (vector @ inv @ vector)))
+                    fit.append(round(prediction, 4))
+                    lo.append(round(prediction - critical * se, 4))
+                    hi.append(round(prediction + critical * se, 4))
+                lines['A' if tag == 'A' else f'B{group}'] = {'fit': fit, 'lo': lo, 'hi': hi}
+        regression_lines[scenario] = lines
+
+    sensitivity = []
+    for scenario in scenarios:
+        code = SCENARIOS[scenario]
+        row = next(r for r in sensitivity_rows if r['group'] == 'wave1' and r['scenario'] == code)
+        sensitivity.append({'scenario': scenario, 'label': {'lower':'Нижние границы','mid':'Середины диапазонов','upper':'Верхние границы'}[scenario],
+                            'n': i(row, 'n'), 'intercept': f(row, 'intercept'), 'slope': f(row, 'slope'),
+                            'rho': f(row, 'rho'), 'mae': f(row, 'mae'), 'mse': f(row, 'mse'), 'r2': f(row, 'r2_loo')})
+    wave1_scenarios = [r for r in sensitivity_rows if r['group'] == 'wave1']
+    scenario_range = {key: [min(f(r, key) for r in wave1_scenarios), max(f(r, key) for r in wave1_scenarios)]
+                      for key in ('intercept', 'slope', 'rho', 'mae', 'mse', 'r2_loo')}
+    scenario_range['combinations'] = len(wave1_scenarios)
+
+    influence = []
+    for model, rows in [('A', influence_a), ('B', influence_b)]:
+        influence.append({'model': model, 'n': len(rows), 'maxLeverage': max(f(r, 'leverage') for r in rows),
+                          'maxCook': max(f(r, 'Cook') for r in rows),
+                          'highLeverage': sum(r['high_h'].lower() == 'true' for r in rows),
+                          'highCook': sum(r['high_Cook'].lower() == 'true' for r in rows)})
+    tests = [{'model': r['model'], 'koenkerBP': f(r, 'Koenker_BP'), 'bpP': f(r, 'BP_p'),
+              'jb': f(r, 'JB'), 'jbP': f(r, 'JB_p')} for r in tests_rows]
+
+    contexts_public = [{'context': r['context'], 'wave1': i(r, 'wave1'), 'wave2': i(r, 'wave2'), 'n': i(r, 'n')} for r in contexts]
+    coding_public = [{'field': LABELS[r['field']], 'eligible': i(r, 'eligible'), 'yes': i(r, 'yes'), 'no': i(r, 'no'), 'missing': i(r, 'missing')} for r in codes]
+    coding_by_wave = {wave: [{'field': LABELS[r['field']], 'eligible': i(r, 'eligible'), 'yes': i(r, 'yes'), 'no': i(r, 'no'), 'missing': i(r, 'missing')}
+                             for r in wave_codes if r['wave'] == wave] for wave in ('1', '2')}
+    labels = ['Возраст', 'Учёба', 'Нагрузка']
+    pair_counts = [[12, 12, 12], [12, 12, 12], [12, 12, 12]]
+    metrics_mid = scenario_data['mid']['metrics']
+    models = {r['model']: {'intercept': f(r, 'intercept'), 'age': f(r, 'age'), 'study': f(r, 'study')} for r in coefficients}
+
+    def common(name): return next(r for r in age_common if r['sample'] == name)
+    transfer = next(r for r in transfer_scenarios if r['scenario'] == 'mid')
+    transfer_slopes = [f(r, 'slope') for r in transfer_scenarios]
+    by_age = [{'age': i(r, 'age'), 'ownN': i(r, 'own_n'), 'predictedLoad': f(r, 'pred_0_10'),
+               'studentN': i(r, 'student_n'), 'studentMean': f(r, 'observed_1_5')} for r in rank_by_age]
+    osmi_all = next(r for r in osmi_rank if r['year'] == 'all')
+    osmi_years = [{'year': i(r, 'year'), 'eligible': i(r, 'eligible'), 'paired': i(r, 'paired'),
+                   'excluded': i(r, 'excluded'), 'rho': f(r, 'rho')} for r in osmi_rank if r['year'] != 'all']
+    order = ['Never', 'Rarely', 'Sometimes', 'Often']
+    matrix_rows = {r['treated / untreated']: r for r in read_csv('results', 'osmi_paired_counts')}
+    paired_matrix = [[i(matrix_rows[row], col) for col in order] for row in order]
+
+    public = {
+      'version': '4',
+      'own': {
+        'n': 40, 'waves': [20, 20], 'loadN': 12, 'models': models,
+        'correlation': {'pearson': {'labels': labels, 'values': correlation_scenarios['mid']['pearson'], 'n': pair_counts},
+                        'spearman': {'labels': labels, 'values': correlation_scenarios['mid']['spearman'], 'n': pair_counts}},
+        'correlationScenarios': correlation_scenarios, 'pairwiseScenarios': pairwise_scenarios,
+        'scenarioData': scenario_data, 'regressionLines': regression_lines,
+        'metrics': metrics_mid, 'tests': tests, 'influence': influence,
+        'sensitivity': sensitivity, 'scenarioRange': scenario_range,
+        'codingByWave': coding_by_wave, 'contexts': contexts_public, 'coding': coding_public,
+      },
+      'external': {
+        'student': {'n': i(student_source, 'selected'), 'commonAgeN': i(common('Student, общие возрасты'), 'n'),
+                    'ownCommonAgeN': i(common('Own, середины'), 'n'), 'ages': [18,19,20,21],
+                    'rho': f(transfer, 'rho_external'), 'tau': f(transfer, 'tau_b'),
+                    'studentAgeRho': f(common('Student, общие возрасты'), 'rho'), 'byAge': by_age,
+                    'ownRhoByScenario': {'lower': f(common('Own, нижние границы'), 'rho'),
+                                         'mid': f(common('Own, середины'), 'rho'),
+                                         'upper': f(common('Own, верхние границы'), 'rho')},
+                    'externalSlopeRange': [min(transfer_slopes), max(transfer_slopes)]},
+        'osmi': {'raw': i(osmi_source, 'raw'), 'selected': i(osmi_source, 'selected'), 'ageN': i(osmi_source, 'age_n'),
+                 'paired': i(osmi_all, 'paired'), 'years': [2017,2018,2019,2020,2021],
+                 'rho': f(osmi_all, 'rho'), 'pairedMatrix': paired_matrix, 'rankByYear': osmi_years}
+      },
+      'caveats': ['40 — число записей интервью, не число уникальных участников.',
+                  'Числовая регрессионная выборка содержит 12 записей первой волны.',
+                  'Модель A: возраст; модель B: возраст и индикатор учёбы.',
+                  'Student и OSMI — внешние источники; их шкалы не объединяются с собственной шкалой 0–10.',
+                  'Парные ответы OSMI не являются экспериментальной оценкой эффективности лечения.']
+    }
+    args.output.write_text('/* Generated from Overload Research v4. Do not edit by hand. */\nwindow.OVERLOAD_V4 = ' +
+                           json.dumps(public, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
+    print(f'Wrote aggregate-only data: {args.output}')
+
+
+if __name__ == '__main__':
+    main()
