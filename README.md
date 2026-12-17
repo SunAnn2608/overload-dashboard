@@ -60,6 +60,7 @@ python tools/prepare_data.py ../overload_research_v2/output
 Этот скрипт обновляет `data.js`. Для основного аналитического слоя v4 используйте:
 
 ```bash
+python -m pip install numpy scipy
 python tools/build_research_v4_data.py /path/to/Overload_research_v4.zip
 ```
 
