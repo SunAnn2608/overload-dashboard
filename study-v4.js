@@ -1,6 +1,6 @@
 'use strict';
 /* v4 own-data overview. Only aggregated public outputs are rendered here. */
-let v4Correlation='pearson',v4Scenario='mid',v4Model='both';
+let v4Correlation='pearson',v4Scenario='mid',v4Model='both',v4Sample='both';
 function ownV4(){
  const d=OVERLOAD_V4.own;
  const waveOptions=[['all','Обе волны'],['1','Первая волна'],['2','Вторая волна']];
@@ -31,6 +31,7 @@ function ownV4(){
   const unavailable=panel('Количественные модели и корреляции','Во второй волне числовые оценки нагрузки не собирались; расчёты на этой подвыборке недоступны.');
   txt(unavailable,270,92,'Недостаточно данных для расчёта','middle');
  } else {
+ filter('sample','Тип оценки',[['both','Обучение и LOO'],['fit','Только обучение'],['LOO','Только LOO']],v4Sample,v=>v4Sample=v);
  filter('model','Модель на графике',[['both','A и B'],['A','Только A'],['B','Только B']],v4Model,v=>v4Model=v);
  filter('scenario','Кодирование диапазонов',[
   ['lower','Нижние границы'],['mid','Середины диапазонов'],['upper','Верхние границы']
@@ -93,9 +94,9 @@ function ownV4(){
   ['MAE / MSE LOO',formatMetric(range.mae[0])+' … '+formatMetric(range.mae[1])+' / '+formatMetric(range.mse[0])+' … '+formatMetric(range.mse[1])],
   ['R² LOO',formatMetric(range.r2loo[0])+' … '+formatMetric(range.r2loo[1])]
  ]);
- const rows=scenarioData.metrics;
- const svg=panel('Сравнение моделей','MAE и MSE на обучении и при Leave-One-Out. R² показывается с отрицательными значениями.');
- const labels=['Контроль · fit','Контроль · LOO','A · fit','A · LOO','B · fit','B · LOO'];
+ const rows=scenarioData.metrics.filter(r=>v4Sample==='both'||r.sample===v4Sample);
+ const svg=panel(v4Sample==='both'?'Сравнение моделей':'Метрики · '+(v4Sample==='fit'?'обучение':'LOO'),'MAE, MSE и R². Отрицательные значения R² сохранены; n для каждой модели = 12.');
+ const labels=rows.map(r=>r.model+' · '+r.sample);
  const metrics=rows.map((r,i)=>[labels[i], 'MAE '+formatMetric(r.mae)+'; MSE '+formatMetric(r.mse)+'; R² '+formatMetric(r.r2)]);
  metrics.forEach(([label,value],i)=>{const y=9+i*27;txt(svg,10,y+13,label);txt(svg,528,y+13,value,'end',{'font-size':12});line(svg,10,y+20,530,y+20,'gridline')});
  summaryPanel('Диагностика и ограничения','Тесты на n = 12. Остатки и Q–Q точки по отдельным интервью не публикуются из-за риска раскрытия; Cook > 4/n, leverage > 2p/n; показаны агрегированные диагностики',[
@@ -170,6 +171,6 @@ window.studyViews.osmi=()=>{osmi();osmiExtra();summaryPanel('Паспорт OSMI
 window.studyViews.compare=()=>{compare();validationExtra();};
 
 // Reset scenario-only state before the shared reset handler re-renders the page.
-$('#reset').addEventListener('click',()=>{v4Correlation='pearson';v4Scenario='mid';v4Model='both';},true);
+$('#reset').addEventListener('click',()=>{v4Correlation='pearson';v4Scenario='mid';v4Model='both';v4Sample='both';},true);
 // Re-render once the v4 view overrides are registered.
 render();
