@@ -23,20 +23,20 @@ with sync_playwright() as pw:
         "page_errors": errors,
         "console_errors": console_errors,
         "filters": page.locator("#filters").inner_text(),
-        "charts": page.locator("#charts").inner_text(),
+        "charts": page.locator("#charts").text_content(),
     }
     assert page.locator("#stats .value").first.inner_text() == "40"
     assert "12" in page.locator("#stats").inner_text()
-    assert "LOO" in page.locator("#charts").inner_text()
+    assert "LOO" in page.locator("#charts").text_content()
     assert page.locator(".tab").count() == 4
 
     page.select_option('select[name="wave"]', "1")
     assert page.locator("#stats .value").first.inner_text() == "20"
     page.select_option('select[name="wave"]', "2")
-    assert "Недостаточно данных" in page.locator("#charts").inner_text()
+    assert "Недостаточно данных" in page.locator("#charts").text_content()
     page.select_option('select[name="wave"]', "all")
     page.select_option('select[name="correlation"]', "spearman")
-    assert "Спирмен" in page.locator("#charts").inner_text()
+    assert "Спирмен" in page.locator("#charts").text_content()
     page.select_option('select[name="scenario"]', "lower")
     assert page.locator('select[name="scenario"]').input_value() == "lower"
 
@@ -45,16 +45,16 @@ with sync_playwright() as pw:
     assert page.locator(".bubble").evaluate_all(
         "(es) => es.reduce((n,e) => n + Number(e.dataset.count), 0)"
     ) == 843
-    assert page.locator(".panel").count() >= 5, {"page_errors": errors, "charts": page.locator("#charts").inner_text()}
+    assert page.locator(".panel").count() >= 5, {"page_errors": errors, "charts": page.locator("#charts").text_content()}
 
     page.locator('[data-source="osmi"]').click()
     assert page.locator(".panel").count() >= 6
-    assert "Парные ответы OSMI" in page.locator("#charts").inner_text(), {"page_errors": errors, "charts": page.locator("#charts").inner_text()}
-    assert "Паспорт OSMI" in page.locator("#charts").inner_text()
+    assert "Парные ответы OSMI" in page.locator("#charts").text_content(), {"page_errors": errors, "charts": page.locator("#charts").text_content()}
+    assert "Паспорт OSMI" in page.locator("#charts").text_content()
 
     page.locator('[data-source="compare"]').click()
     assert page.locator(".panel").count() >= 7
-    assert "Матрица сопоставимости источников" in page.locator("#charts").inner_text()
+    assert "Матрица сопоставимости источников" in page.locator("#charts").text_content()
 
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
