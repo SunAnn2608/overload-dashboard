@@ -67,8 +67,22 @@ def main() -> None:
     assert i(student_source, 'selected') == 843
     assert (i(osmi_source, 'raw'), i(osmi_source, 'selected'), i(osmi_source, 'age_n')) == (1836, 1463, 1461)
 
-    # The archive's reviewed context field avoids publishing or hard-coding interview IDs.
-    context_by_id = {r['id']: r['context'] for r in own_interviews}
+    # Model B uses wave-one context coding only. Wave-two context counts are read
+    # from reviewed aggregate CSVs, so no wave-two interview identifiers are needed.
+    context_by_id = {}
+    for row in own_interviews:
+        if int(row['wave']) != 1:
+            continue
+        segment = row['segment_original'].strip()
+        if segment == 'Работающие студенты':
+            label = 'Учёба и работа'
+        elif segment == 'Студентка-активистка':
+            label = 'Учёба указана'
+        elif segment == 'Сотрудники/ специалисты' or 'сейчас: Предприниматель' in segment:
+            label = 'Рабочий контекст'
+        else:
+            raise ValueError('Unmapped wave-one context category')
+        context_by_id[row['id']] = label
     interview_by_id = {r['id']: r for r in own_interviews}
     q = []
     for score in load_scores:
