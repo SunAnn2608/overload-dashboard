@@ -61,6 +61,7 @@ def main() -> None:
         transfer_scenarios = read_csv('results', 'external_rank_scenarios')
         osmi_rank = read_csv('results', 'osmi_rank')
         osmi_matrix = read_csv('results', 'osmi_paired_counts')
+        osmi_mapping = read_csv('data', 'osmi_column_mapping')
         own_interviews = read_csv('data', 'own_interviews')
         load_scores = read_csv('data', 'own_load_scores')
 
@@ -247,6 +248,9 @@ def main() -> None:
     order = ['Never', 'Rarely', 'Sometimes', 'Often']
     matrix_rows = {r['treated / untreated']: r for r in read_csv('results', 'osmi_paired_counts')}
     paired_matrix = [[i(matrix_rows[row], col) for col in order] for row in order]
+    osmi_mapping_years = sorted({i(r, 'year') for r in osmi_mapping})
+    osmi_mapped_fields = [field for field in ('tech_role', 'age', 'interference_treated', 'interference_untreated')
+                          if any(r['field'] == field for r in osmi_mapping)]
 
     public = {
       'version': '4',
@@ -276,7 +280,8 @@ def main() -> None:
                     'externalSlopeRange': [min(transfer_slopes), max(transfer_slopes)]},
         'osmi': {'raw': i(osmi_source, 'raw'), 'selected': i(osmi_source, 'selected'), 'ageN': i(osmi_source, 'age_n'),
                  'paired': i(osmi_all, 'paired'), 'years': [2017,2018,2019,2020,2021],
-                 'rho': f(osmi_all, 'rho'), 'pairedMatrix': paired_matrix, 'rankByYear': osmi_years}
+                 'rho': f(osmi_all, 'rho'), 'mappingYears': osmi_mapping_years, 'mappedFields': osmi_mapped_fields,
+                 'pairedMatrix': paired_matrix, 'rankByYear': osmi_years}
       },
       'caveats': ['40 — число записей интервью, не число уникальных участников.',
                   'Числовая регрессионная выборка содержит 12 записей первой волны.',
