@@ -221,8 +221,8 @@ def main() -> None:
       'own': {
         'n': 40, 'waves': [20, 20], 'loadN': 12,
         'profile': {'n': i(profile['count'], 'own_age'), 'meanAge': f(profile['mean'], 'own_age'),
-                    'sdAge': f(profile['std'], 'own_age'), 'medianAge': f(profile['50%'], 'own_age'),
-                    'minAge': f(profile['min'], 'own_age'), 'maxAge': f(profile['max'], 'own_age')},
+                    'sdAge': f(profile['std'], 'own_age'), 'medianAge': i(profile['50%'], 'own_age'),
+                    'minAge': i(profile['min'], 'own_age'), 'maxAge': i(profile['max'], 'own_age')},
         'models': models,
         'correlation': {'pearson': {'labels': labels, 'values': correlation_scenarios['mid']['pearson'], 'n': pair_counts},
                         'spearman': {'labels': labels, 'values': correlation_scenarios['mid']['spearman'], 'n': pair_counts}},
