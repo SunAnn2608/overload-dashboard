@@ -52,6 +52,10 @@ with sync_playwright() as pw:
     assert page.locator(".panel").count() >= 5, {"page_errors": errors, "charts": page.locator("#charts").text_content()}
 
     page.locator('[data-source="osmi"]').click()
+    page.select_option('select[name="year"]', "2020")
+    assert page.locator('select[name="year"]').input_value() == "2020"
+    page.locator("#reset").click()
+    assert page.locator('select[name="year"]').input_value() == "all"
     assert page.locator(".panel").count() >= 6
     assert "Парные ответы OSMI" in page.locator("#charts").text_content(), {"page_errors": errors, "charts": page.locator("#charts").text_content()}
     assert "Паспорт OSMI" in page.locator("#charts").text_content()
