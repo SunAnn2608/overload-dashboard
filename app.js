@@ -342,7 +342,7 @@ function render(){
  tip.hidden=true;$('#charts').replaceChildren();$('#filters').replaceChildren();
  const [title,desc]=about[S.source];$('#section-title').textContent=title;$('#section-description').textContent=desc;
  document.querySelectorAll('.tab').forEach(t=>{let on=t.dataset.source===S.source;t.classList.toggle('active',on);t.setAttribute('aria-pressed',String(on))});
- ({own,student,osmi,compare}[S.source])();
+ (window.studyViews || {own,student,osmi,compare})[S.source]();
  keepWordsTogether($('.dashboard'));
  fitPlots();
  $('.dashboard').classList.toggle('entering',lastSource!==S.source);
@@ -354,4 +354,4 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.source=b.dataset.s
 $('#reset').onclick=()=>{S.wave='all';S.type='all';S.year='all';S.topic='stress';S.pick=null;render()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sources.open){sources.open=false;return}S.pick=null;S.wave='all';render()}});
 keepWordsTogether($('.sources'));
-render();
+if (!document.body.hasAttribute("data-study")) render();
