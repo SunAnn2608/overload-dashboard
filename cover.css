@@ -104,3 +104,10 @@ body.cover {
   object-fit:contain;
 }
 .cover .intro img[hidden] {display:none}
+.cover.loading {overflow:clip}
+.cover.landing main > img {visibility:hidden}
+.cover .intro .landing-sticker {
+  position:fixed;
+  bottom:auto;
+  transform-origin:center;
+}
