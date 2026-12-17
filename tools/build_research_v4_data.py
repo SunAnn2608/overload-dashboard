@@ -67,19 +67,8 @@ def main() -> None:
     assert i(student_source, 'selected') == 843
     assert (i(osmi_source, 'raw'), i(osmi_source, 'selected'), i(osmi_source, 'age_n')) == (1836, 1463, 1461)
 
-    def context(row):
-        segment, wave = row['segment_original'].strip(), int(row['wave'])
-        if wave == 1:
-            if segment == 'Работающие студенты': return 'Учёба и работа'
-            if segment == 'Студентка-активистка': return 'Учёба указана'
-            if segment == 'Сотрудники/ специалисты' or 'сейчас: Предприниматель' in segment: return 'Рабочий контекст'
-        if wave == 2:
-            if row['id'] in ['W2-05', 'W2-06']: return 'Учёба и работа'
-            if segment.startswith('Сегмент B'): return 'Статус не уточнён'
-            if segment.startswith(('Сегмент A', 'Сегмент C', 'Сегмент D')): return 'Рабочий контекст'
-        raise ValueError(f'Unmapped context in wave {wave}')
-
-    context_by_id = {r['id']: context(r) for r in own_interviews}
+    # The archive's reviewed context field avoids publishing or hard-coding interview IDs.
+    context_by_id = {r['id']: r['context'] for r in own_interviews}
     interview_by_id = {r['id']: r for r in own_interviews}
     q = []
     for score in load_scores:
