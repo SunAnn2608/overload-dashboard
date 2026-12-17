@@ -1,6 +1,6 @@
 'use strict';
 /* v4 own-data overview. Only aggregated public outputs are rendered here. */
-let v4Correlation='pearson',v4Scenario='mid';
+let v4Correlation='pearson',v4Scenario='mid',v4Model='both';
 function ownV4(){
  const d=OVERLOAD_V4.own;
  const waveOptions=[['all','Обе волны'],['1','Первая волна'],['2','Вторая волна']];
@@ -31,6 +31,7 @@ function ownV4(){
   const unavailable=panel('Количественные модели и корреляции','Во второй волне числовые оценки нагрузки не собирались; расчёты на этой подвыборке недоступны.');
   txt(unavailable,270,92,'Недостаточно данных для расчёта','middle');
  } else {
+ filter('model','Модель на графике',[['both','A и B'],['A','Только A'],['B','Только B']],v4Model,v=>v4Model=v);
  filter('scenario','Кодирование диапазонов',[
   ['lower','Нижние границы'],['mid','Середины диапазонов'],['upper','Верхние границы']
  ],v4Scenario,v=>v4Scenario=v);
@@ -62,9 +63,8 @@ function ownV4(){
   ['Контроль: среднее обучающей выборки',formatMetric(scenarioData.controlMean)+' балла']
  ]);
  const scenarioLabel={lower:'нижние границы',mid:'середины диапазонов',upper:'верхние границы'}[v4Scenario];
- const curves=panel('Регрессионные линии и 95% интервалы','Сценарий: '+scenarioLabel+'. Точечные 95% t-интервалы среднего прогноза. Ось расширена до 12, так как верхняя граница CI может превышать шкалу нагрузки 0–10. В группе B без учёбы только 2 записи, поэтому интервал широк. Индивидуальные наблюдения не показаны.',[
-  ['Модель A',P.orange],['B · учёба не указана',P.purple],['B · учёба указана',P.green]
- ]);
+ const curveLegend=v4Model==='A'?[['Модель A',P.orange]]:v4Model==='B'?[['B · учёба не указана',P.purple],['B · учёба указана',P.green]]:[['Модель A',P.orange],['B · учёба не указана',P.purple],['B · учёба указана',P.green]];
+ const curves=panel('Регрессионные линии и 95% интервалы','Сценарий: '+scenarioLabel+'. Выбор: '+(v4Model==='both'?'модели A и B': 'модель '+v4Model)+'. Точечные 95% t-интервалы среднего прогноза. Ось расширена до 12, так как верхняя граница CI может превышать шкалу нагрузки 0–10. В группе B без учёбы только 2 записи, поэтому интервал широк. Индивидуальные наблюдения не показаны.',curveLegend);
  const xx=age=>54+(age-18)*56.5,yy=value=>158-value*11.5;
  for(let v=0;v<=12;v+=2){line(curves,48,yy(v),520,yy(v),'gridline');txt(curves,40,yy(v)+4,v,'end');}
  for(let age=18;age<=26;age+=2){const x=xx(age);line(curves,x,18,x,158,'gridline');txt(curves,x,168,age,'middle');}
@@ -75,9 +75,8 @@ function ownV4(){
   add(curves,'polyline',{points:curve.fit.map((v,i)=>xx(d.regressionLines.ages[i])+','+yy(v)).join(' '),fill:'none',stroke:color,'stroke-width':2.5,'pointer-events':'none'});
  };
  const curvesData=d.regressionLines[v4Scenario];
- drawCurve(curvesData.A,P.orange);
- drawCurve(curvesData.B0,P.purple);
- drawCurve(curvesData.B1,P.green);
+ if(v4Model==='both'||v4Model==='A')drawCurve(curvesData.A,P.orange);
+ if(v4Model==='both'||v4Model==='B'){drawCurve(curvesData.B0,P.purple);drawCurve(curvesData.B1,P.green);}
  txt(curves,8,90,'Нагрузка, баллы 0–10','middle',{transform:'rotate(-90 8 90)','font-size':11});
  txt(curves,285,183,'Возраст, лет','middle');
 
@@ -171,6 +170,6 @@ window.studyViews.osmi=()=>{osmi();osmiExtra();summaryPanel('Паспорт OSMI
 window.studyViews.compare=()=>{compare();validationExtra();};
 
 // Reset scenario-only state before the shared reset handler re-renders the page.
-$('#reset').addEventListener('click',()=>{v4Correlation='pearson';v4Scenario='mid';},true);
+$('#reset').addEventListener('click',()=>{v4Correlation='pearson';v4Scenario='mid';v4Model='both';},true);
 // Re-render once the v4 view overrides are registered.
 render();
