@@ -20,6 +20,7 @@ jobs:
           playwright install --with-deps chromium
       - name: Check JavaScript and Python syntax
         run: |
+          node --check study.js
           node --check study-v4.js
           node --check research-v4-data.js
           python -m py_compile tools/test_dashboard.py tools/build_research_v4_data.py
