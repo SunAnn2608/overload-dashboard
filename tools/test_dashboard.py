@@ -28,6 +28,7 @@ with sync_playwright() as pw:
     assert page.locator("#stats .value").first.inner_text() == "40"
     assert "12" in page.locator("#stats").inner_text()
     assert "LOO" in page.locator("#charts").text_content()
+    assert "Возрастной профиль" in page.locator("#charts").text_content()
     assert page.locator(".tab").count() == 4
 
     page.select_option('select[name="wave"]', "1")
