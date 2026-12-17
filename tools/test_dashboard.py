@@ -38,6 +38,11 @@ with sync_playwright() as pw:
     page.select_option('select[name="model"]', "B")
     assert "модель B" in page.locator("#charts").text_content()
     page.select_option('select[name="model"]', "both")
+    page.select_option('select[name="sample"]', "LOO")
+    assert "LOO" in page.locator("#charts").text_content()
+    page.select_option('select[name="sample"]', "fit")
+    assert "обучение" in page.locator("#charts").text_content()
+    page.select_option('select[name="sample"]', "both")
     page.select_option('select[name="correlation"]', "spearman")
     assert "Спирмен" in page.locator("#charts").text_content()
     page.select_option('select[name="scenario"]', "lower")
@@ -54,6 +59,7 @@ with sync_playwright() as pw:
     assert page.locator('select[name="correlation"]').input_value() == "pearson"
     assert page.locator('select[name="scenario"]').input_value() == "mid"
     assert page.locator('select[name="model"]').input_value() == "both"
+    assert page.locator('select[name="sample"]').input_value() == "both"
 
     page.locator('[data-source="student"]').click()
     assert page.locator(".bubble").count() == 25
