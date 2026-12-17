@@ -34,9 +34,9 @@ function ownV4(){
   txt(heat,x0+i*cell+25,182,names[i],'middle');
   for(let j=0;j<3;j++){
    const v=matrix.values[i][j],x=x0+j*cell,y=y0+i*cell;
-   rect(heat,x,y,50,48,cellColor(v),{opacity:.12+.72*Math.abs(v),stroke:'#555','stroke-width':.6});
+   const cellRect=rect(heat,x,y,50,48,cellColor(v),{opacity:.12+.72*Math.abs(v),stroke:'#555','stroke-width':.6});
    txt(heat,x+25,y+28,fixed(v,3),'middle',{'font-weight':700,'font-size':16});
-   tooltip(heat.lastChild,(v4Correlation==='pearson'?'Пирсон':'Спирмен')+': '+fixed(v,3)+'. Пар: 12');
+   tooltip(cellRect,(v4Correlation==='pearson'?'Пирсон':'Спирмен')+': '+fixed(v,3)+'. Пар: 12');
   }
  }
 
