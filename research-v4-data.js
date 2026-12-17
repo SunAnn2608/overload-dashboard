@@ -73,7 +73,7 @@ window.OVERLOAD_V4 = {
     {field:"Регулярные плановые паузы",eligible:20,yes:1,no:12,missing:7}
   ],
   },
-  external:{student:{n:843,commonAgeN:750,ownCommonAgeN:7,ages:[18,19,20,21],rho:0.0410723187,tau:0.0342978782,
+  external:{student:{n:843,commonAgeN:750,ownCommonAgeN:7,ages:[18,19,20,21],rho:-0.0410723187,tau:-0.0342978782,studentAgeRho:0.0410723187,
     byAge:[{age:18,ownN:1,predictedLoad:8.0887,studentN:110,studentMean:2.3455},{age:19,ownN:1,predictedLoad:7.5806,studentN:284,studentMean:2.5458},{age:20,ownN:1,predictedLoad:7.0726,studentN:234,studentMean:2.4359},{age:21,ownN:4,predictedLoad:6.5645,studentN:122,studentMean:2.6721}],
     ownRhoByScenario:{lower:-0.7173913043,mid:-0.7974142991,upper:-0.6923494971},
     externalSlopeRange:[-0.6774193548,-0.3387096774]},osmi:{raw:1836,selected:1463,paired:903,years:[2017,2018,2019,2020,2021],rho:0.3591432470,
