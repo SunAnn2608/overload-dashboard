@@ -157,7 +157,7 @@ about.osmi=['Внешний источник: OSMI 2017–2021','1 463 отоб�
 about.compare=['Валидация и внешнее сопоставление','Сопоставление источников с разными выборками, вопросами и шкалами; не тест абсолютной точности модели.'];
 window.studyViews.own=ownV4;
 window.studyViews.student=()=>{student();summaryPanel('Паспорт Student Stress Monitoring','Внешний источник; не используется для основных регрессий Own', [['Анкеты',843],['Шкалы нагрузки / стресса / отдыха','1–5'],['Возрастное пересечение','18–21 год · n=750'],['Собственные интервью в этом пересечении',7]]);};
-window.studyViews.osmi=()=>{osmi();osmiExtra();};
+window.studyViews.osmi=()=>{osmi();osmiExtra();summaryPanel('Паспорт OSMI 2017–2021','Внешний источник; парные ответы выделены отдельно', [['Исходные анкеты',1836],['После отбора по IT-роли',1463],['Доступны возрастные данные',1461],['Полные парные ответы',903]]);};
 window.studyViews.compare=()=>{compare();validationExtra();};
 
 // Re-render once the v4 view overrides are registered.
