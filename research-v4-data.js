@@ -20,6 +20,10 @@ window.OVERLOAD_V4 = {
     {model:"A",koenkerBP:6.8160436289,bpP:0.0090342491,jb:0.2418308352,jbP:0.8861089057},
     {model:"B",koenkerBP:7.7267381275,bpP:0.0209971395,jb:0.4478677465,jbP:0.7993679922}
   ]},
+  influence:[
+    {model:"A",n:12,maxLeverage:0.3252720677,maxCook:0.9682901378,highLeverage:0,highCook:2},
+    {model:"B",n:12,maxLeverage:0.5425330813,maxCook:1.3449495415,highLeverage:2,highCook:3}
+  ],
   sensitivity:[
     {scenario:"lower",label:"Нижние границы",n:12,intercept:12.7581620314,slope:-0.2817412334,rho:-0.1868144401,mae:1.753527654997,mse:6.1585389138,r2:-0.5107829703},
     {scenario:"mid",label:"Середины диапазонов",n:12,intercept:13.8542926239,slope:-0.3222490931,rho:-0.1783925681,mae:1.7381995806,mse:6.2731773323,r2:-0.4552356598},
