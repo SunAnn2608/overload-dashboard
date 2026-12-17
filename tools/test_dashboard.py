@@ -89,6 +89,8 @@ with sync_playwright() as pw:
     page.locator('[data-source="compare"]').click()
     assert page.locator(".panel").count() >= 7
     assert "Матрица сопоставимости источников" in page.locator("#charts").text_content()
+    assert "Прогноз собственной нагрузки по возрасту" in page.locator("#charts").text_content()
+    assert "Средняя оценка Student по возрасту" in page.locator("#charts").text_content()
 
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
