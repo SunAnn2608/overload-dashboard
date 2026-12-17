@@ -38,6 +38,7 @@ def main() -> None:
 
         sources = read_csv('results', 'sources')
         contexts = read_csv('results', 'contexts')
+        profile_rows = read_csv('results', 'profile')
         codes = read_csv('results', 'own_codes')
         wave_codes = read_csv('results', 'context_wave_codes')
         pairwise_rows = read_csv('results', 'own_pairs_with_load')
@@ -199,6 +200,7 @@ def main() -> None:
                              for r in wave_codes if r['wave'] == wave] for wave in ('1', '2')}
     labels = ['Возраст', 'Учёба', 'Нагрузка']
     pair_counts = [[12, 12, 12], [12, 12, 12], [12, 12, 12]]
+    profile = {r['stat']: r for r in profile_rows}
     metrics_mid = scenario_data['mid']['metrics']
     models = {r['model']: {'intercept': f(r, 'intercept'), 'age': f(r, 'age'), 'study': f(r, 'study')} for r in coefficients}
 
@@ -217,7 +219,11 @@ def main() -> None:
     public = {
       'version': '4',
       'own': {
-        'n': 40, 'waves': [20, 20], 'loadN': 12, 'models': models,
+        'n': 40, 'waves': [20, 20], 'loadN': 12,
+        'profile': {'n': i(profile['count'], 'own_age'), 'meanAge': f(profile['mean'], 'own_age'),
+                    'sdAge': f(profile['std'], 'own_age'), 'medianAge': f(profile['50%'], 'own_age'),
+                    'minAge': f(profile['min'], 'own_age'), 'maxAge': f(profile['max'], 'own_age')},
+        'models': models,
         'correlation': {'pearson': {'labels': labels, 'values': correlation_scenarios['mid']['pearson'], 'n': pair_counts},
                         'spearman': {'labels': labels, 'values': correlation_scenarios['mid']['spearman'], 'n': pair_counts}},
         'correlationScenarios': correlation_scenarios, 'pairwiseScenarios': pairwise_scenarios,
