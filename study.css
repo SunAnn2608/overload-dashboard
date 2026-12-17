@@ -39,9 +39,14 @@ body{background-image:var(--rose)}
 @media(min-width:1051px){.side-label{background:linear-gradient(90deg,#ffd51b,#ff9a00,#ff5530)}}
 
 
-/* Research charts use a 540×190 viewBox. Let the full aspect ratio scale with card width;
-   a fixed 193px cap squeezed every chart into a narrow central strip on desktop. */
-.study .panel svg{max-height:none;height:auto;overflow:visible}
-.study .panel{overflow:hidden}
-.study .panel .note{line-height:1.35}
-@media(max-width:760px){.study .panel svg text{font-size:12px}}
+.tab[data-source=b]{--tab-pattern:var(--lime)}
+.tab[data-source=a]{--tab-fill:linear-gradient(0deg,#ff8a00 0%,#ffd51b 16.8%,#fffae6 31.284%)}
+.tab[data-source=b]{--tab-fill:linear-gradient(180deg,#f1ffee 63.32%,#85f46c 83.283%,#06c755 100%)}
+.tab[data-source=a]{--tab-active:linear-gradient(0deg,#ff8a00 0%,#ffd51b 26.67%,#fff 94.186%)}
+.tab[data-source=b]{--tab-active:linear-gradient(180deg,#fff 0%,#85f46c 50%,#06c755 100%)}
+.tab[data-source=a]{--tab-base:#fffae6}
+.tab[data-source=b]{--tab-base:#f1ffee}
+.source-body{max-height:62vh;overflow:auto}
+.study .filter select{max-width:100%}
+@media(max-width:1050px){.study .filters{flex-wrap:wrap}.study .panel svg text{font-size:15px}}
+@media(min-width:1051px){body[data-study] .dashboard.study .panel svg{height:100%!important;max-height:100%!important;align-self:stretch}}
