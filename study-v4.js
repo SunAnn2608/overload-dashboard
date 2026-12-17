@@ -109,13 +109,40 @@ function ownV4(){
   ['OSMI: отобранные анкеты / парные ответы', '1 463 / 903']
  ]);
 }
+function osmiExtra(){
+ const d=OVERLOAD_V4.external.osmi;
+ const order=['Never','Rarely','Sometimes','Often'];
+ const labels=['Никогда','Редко','Иногда','Часто'];
+ const heat=panel('Парные ответы OSMI','Строки — при эффективном лечении; столбцы — без лечения. Только 903 полные пары ответов; «Не применимо» не входит в эту матрицу.');
+ const x0=145,y0=18,cw=57,ch=34,max=295;
+ for(let i=0;i<4;i++){
+  txt(heat,x0-8,y0+i*ch+20,labels[i],'end',{'font-size':10});
+  txt(heat,x0+i*cw+25,174,labels[i],'middle',{'font-size':10});
+  for(let j=0;j<4;j++){
+   const value=d.pairedMatrix[i][j],cell=rect(heat,x0+j*cw,y0+i*ch,52,29,P.green,{opacity:.12+.75*value/max,stroke:'#777','stroke-width':.5});
+   txt(heat,x0+j*cw+26,y0+i*ch+19,value,'middle',{'font-size':11,'font-weight':700});
+   tooltip(cell,labels[i]+' при лечении / '+labels[j]+' без лечения: '+value+' пар');
+  }
+ }
+ const chart=panel('Ранговая связь OSMI по годам','ρ Спирмена между парными ответами; n — число полных пар в каждом году.');
+ const xStart=64,step=88,base=145,scale=205;
+ line(chart,42,base,520,base,'axis');
+ d.rankByYear.forEach((r,i)=>{
+  const x=xStart+i*step,h=r.rho*scale;
+  rect(chart,x,base-h,42,h,P.green,{opacity:.8});
+  txt(chart,x+21,base-h-7,r.rho.toFixed(3),'middle',{'font-size':11,'font-weight':700});
+  txt(chart,x+21,164,r.year,'middle');
+  txt(chart,x+21,180,'n='+r.paired,'middle',{'font-size':10});
+ });
+ txt(chart,285,18,'ρ Спирмена','middle',{'font-size':11});
+}
 about.own=['Собственный датасет','Основной источник: 40 записей интервью; регрессионная подвыборка — 12 записей.'];
 about.student=['Внешний источник: Student Stress Monitoring','843 анкеты; используется для сопоставления, не для основных регрессионных моделей.'];
 about.osmi=['Внешний источник: OSMI 2017–2021','1 463 отобранные анкеты; парные ответы по вопросам влияния на работу — 903.'];
 about.compare=['Валидация и внешнее сопоставление','Сопоставление источников с разными выборками, вопросами и шкалами; не тест абсолютной точности модели.'];
 window.studyViews.own=ownV4;
 window.studyViews.student=student;
-window.studyViews.osmi=osmi;
+window.studyViews.osmi=()=>{osmi();osmiExtra();};
 window.studyViews.compare=compare;
 
 // Re-render once the v4 view overrides are registered.
