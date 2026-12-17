@@ -1,5 +1,4 @@
-/* Public, disclosure-reviewed aggregates from Overload Research v4.
-   No interview IDs, row-level predictions, transcripts, or individual profiles. */
+/* Public aggregate-only research v4 data. */
 window.OVERLOAD_V4 = {
   version:"4",
   own:{n:40,waves:[20,20],loadN:12,profile:{n:40,meanAge:23.775,sdAge:6.3265314352,medianAge:22,minAge:18,maxAge:49},models:{
