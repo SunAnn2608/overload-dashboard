@@ -33,7 +33,7 @@ function ownV4(){
  } else {
  filter('correlation','Метод корреляции',[['pearson','Пирсон'],['spearman','Спирмен']],v4Correlation,v=>v4Correlation=v);
  const matrix=d.correlation[v4Correlation],names=matrix.labels;
- const heat=panel('Корреляции собственных данных', (v4Correlation==='pearson'?'Пирсон':'Спирмен')+'. Числа показывают знак и величину коэффициента; n = 12 парных наблюдений.');
+ const heat=panel('Корреляции собственных данных', (v4Correlation==='pearson'?'Пирсон':'Спирмен')+'. Оранжевый — положительная, фиолетовый — отрицательная связь; интенсивность отражает модуль коэффициента. n = 12.',[['Положительная',P.orange],['Отрицательная',P.purple]]);
  const x0=130,y0=8,cell=55;
  const cellColor=v=>v>=0?'#ff8a00':'#8747da';
  for(let i=0;i<3;i++){
