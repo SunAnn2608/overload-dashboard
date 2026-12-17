@@ -44,7 +44,7 @@ function ownV4(){
    txt(codingSensitivity,412,barY+5,(v.share*100).toFixed(1)+'% · n='+v.eligible,'start',{'font-size':9});
   });
  });
- const pairN=panel('Доступность пар качественных признаков','Число совместно заполненных ответов, а не коэффициент корреляции; знаменатели различаются из-за пропусков.',[['Больше пар',P.green]]);
+ const pairN=panel('Доступность пар качественных признаков','Полная выборка — 40 записей. Число совместно заполненных ответов, а не коэффициент корреляции; знаменатели различаются из-за пропусков.',[['Больше пар',P.green]]);
  const pairX=142,pairY=10,pairW=55,pairH=25,maxPair=28;
  for(let i=0;i<6;i++){
   txt(pairN,pairX-8,pairY+i*pairH+15,d.codingPairN.labels[i],'end',{'font-size':10});
