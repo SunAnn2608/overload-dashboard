@@ -71,3 +71,6 @@ function externalSourcePanel(title,note,n){
  $('#hint').textContent='Подробные распределения и фильтры этого источника ещё не перенесены в новый слой визуализации.';
  summaryPanel(title,note,[['Количество отобранных анкет',n],['Использование','Внешнее сопоставление']]);
 }
+
+// Re-render once the v4 view overrides are registered.
+render();
