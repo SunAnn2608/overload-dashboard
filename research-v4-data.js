@@ -29,6 +29,23 @@ window.OVERLOAD_V4 = {
     {scenario:"mid",label:"Середины диапазонов",n:12,intercept:13.8542926239,slope:-0.3222490931,rho:-0.1783925681,mae:1.7381995806,mse:6.2731773323,r2:-0.4552356598},
     {scenario:"upper",label:"Верхние границы",n:12,intercept:14.9504232164,slope:-0.3627569528,rho:-0.2115322736,mae:1.8510732303,mse:6.5368344338,r2:-0.4007502358}
   ],
+  codingByWave:{
+    "1":[
+      {field:"Нарушение сна",eligible:20,yes:15,no:1,missing:4},
+      {field:"Снижение концентрации",eligible:20,yes:8,no:0,missing:12},
+      {field:"Прерывание отдыха",eligible:20,yes:18,no:1,missing:1},
+      {field:"Стресс или напряжение",eligible:20,yes:15,no:0,missing:5},
+      {field:"Практики восстановления",eligible:20,yes:20,no:0,missing:0}
+    ],
+    "2":[
+      {field:"Нарушение сна",eligible:20,yes:6,no:1,missing:13},
+      {field:"Снижение концентрации",eligible:20,yes:10,no:0,missing:10},
+      {field:"Прерывание отдыха",eligible:20,yes:9,no:0,missing:11},
+      {field:"Стресс или напряжение",eligible:20,yes:9,no:0,missing:11},
+      {field:"Практики восстановления",eligible:20,yes:4,no:0,missing:16},
+      {field:"Регулярные плановые паузы",eligible:20,yes:1,no:12,missing:7}
+    ]
+  },
   contexts:[
     {context:"Учёба указана",wave1:1,wave2:0,n:1},
     {context:"Учёба и работа",wave1:13,wave2:2,n:15},
