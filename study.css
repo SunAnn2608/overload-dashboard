@@ -8,12 +8,13 @@ body{background-image:var(--rose)}
 .study .filter select[name=group]{min-width:10vw}
 .study .selection{margin:0}
 .study .hint{display:none}
-.study .panel svg text{font-size:13px}
+.study .panel svg text{font-size:11px}
 .study svg [role=img]:focus{outline:2px solid #8747da}
 @media(min-width:1051px){
  .dashboard.study .filters{flex-wrap:nowrap}
  .study .filter select,.study .reset{font-size:min(1.45vw,2.4dvh)}
  .study .panel .note{margin:0}
+ .study .panel svg{max-height:none;height:auto;min-height:0}
  .study .panel h3{white-space:nowrap}
  .study .filter select[name=feature]{width:11.2vw}
  .study .filter select[name=group]{width:11vw}
@@ -37,3 +38,10 @@ body{background-image:var(--rose)}
 .side-label{background:linear-gradient(90deg,#ff5530,#ff9a00,#ffd51b)}
 @media(min-width:1051px){.side-label{background:linear-gradient(90deg,#ffd51b,#ff9a00,#ff5530)}}
 
+
+/* Research charts use a 540×190 viewBox. Let the full aspect ratio scale with card width;
+   a fixed 193px cap squeezed every chart into a narrow central strip on desktop. */
+.study .panel svg{max-height:none;height:auto;overflow:visible}
+.study .panel{overflow:hidden}
+.study .panel .note{line-height:1.35}
+@media(max-width:760px){.study .panel svg text{font-size:12px}}
