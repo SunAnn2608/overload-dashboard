@@ -63,14 +63,9 @@ about.student=['Внешний источник: Student Stress Monitoring','843
 about.osmi=['Внешний источник: OSMI 2017–2021','1 463 отобранные анкеты; парные ответы по вопросам влияния на работу — 903.'];
 about.compare=['Валидация и внешнее сопоставление','Сопоставление источников с разными выборками, вопросами и шкалами; не тест абсолютной точности модели.'];
 window.studyViews.own=ownV4;
-window.studyViews.student=()=>externalSourcePanel('Student Stress Monitoring','Внешний источник. Шкалы Student не объединяются с собственной шкалой нагрузки 0–10.',843);
-window.studyViews.osmi=()=>externalSourcePanel('OSMI 2017–2021','Внешний источник. 1 463 отобранные анкеты; 903 парных ответа.',1463);
-function externalSourcePanel(title,note,n){
- stats([['Анкеты',n],['Источник','Внешний'],['Роль','Сопоставление']]);
- $('#selection').textContent=note;
- $('#hint').textContent='Подробные распределения и фильтры этого источника ещё не перенесены в новый слой визуализации.';
- summaryPanel(title,note,[['Количество отобранных анкет',n],['Использование','Внешнее сопоставление']]);
-}
+window.studyViews.student=student;
+window.studyViews.osmi=osmi;
+window.studyViews.compare=compare;
 
 // Re-render once the v4 view overrides are registered.
 render();
