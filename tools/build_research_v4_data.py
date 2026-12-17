@@ -171,8 +171,8 @@ def main() -> None:
                             'n': i(row, 'n'), 'intercept': f(row, 'intercept'), 'slope': f(row, 'slope'),
                             'rho': f(row, 'rho'), 'mae': f(row, 'mae'), 'mse': f(row, 'mse'), 'r2': f(row, 'r2_loo')})
     wave1_scenarios = [r for r in sensitivity_rows if r['group'] == 'wave1']
-    scenario_range = {key: [min(f(r, key) for r in wave1_scenarios), max(f(r, key) for r in wave1_scenarios)]
-                      for key in ('intercept', 'slope', 'rho', 'mae', 'mse', 'r2_loo')}
+    scenario_range = {key: [min(f(r, source_key) for r in wave1_scenarios), max(f(r, source_key) for r in wave1_scenarios)]
+                      for key, source_key in [('intercept','intercept'),('slope','slope'),('rho','rho'),('mae','mae'),('mse','mse'),('r2loo','r2_loo')]}
     scenario_range['combinations'] = len(wave1_scenarios)
 
     influence = []
