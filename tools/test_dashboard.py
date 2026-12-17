@@ -24,7 +24,13 @@ with sync_playwright() as pw:
 
     page.select_option('select[name="wave"]', "1")
     assert page.locator("#stats .value").first.inner_text() == "20"
+    page.select_option('select[name="wave"]', "2")
+    assert "Недостаточно данных" in page.locator("#charts").inner_text()
     page.select_option('select[name="wave"]', "all")
+    page.select_option('select[name="correlation"]', "spearman")
+    assert "Спирмен" in page.locator("#charts").inner_text()
+    page.select_option('select[name="scenario"]', "lower")
+    assert "Нижние границы" in page.locator("#filters").inner_text()
 
     page.locator('[data-source="student"]').click()
     assert page.locator(".bubble").count() == 25
