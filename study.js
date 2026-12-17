@@ -20,12 +20,13 @@ window.studyViews={};
     if (!duck.naturalHeight || !reset.getClientRects().length) return;
     duck.style.setProperty('--duck-offset', '0px');
     const box = duck.getBoundingClientRect();
-    const visibleBottom = box.top + box.height * 833 / 906;
+    const visibleBottom = box.top + box.height * 812 / 906;
     duck.style.setProperty('--duck-offset', (reset.getBoundingClientRect().bottom - visibleBottom) + 'px');
   };
   const observer = new ResizeObserver(alignDuck);
   [duck, reset, document.querySelector('.dashboard'), document.querySelector('.masthead')].forEach(el => observer.observe(el));
   duck.addEventListener('load', alignDuck);
   window.addEventListener('resize', alignDuck);
+  document.fonts.ready.then(alignDuck);
   alignDuck();
 }

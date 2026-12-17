@@ -384,3 +384,9 @@ footer{padding:10px 2.27% 17px}
  .panel:nth-child(even){animation-delay:55ms}
  .entering .hint,.selection{animation:reveal .32s ease-out both}
 }
+
+/* Same sidebar lettering and coordinates as the cover carousel. */
+body .side-label,body[data-study] .side-label{transform:none}
+body .side-label>span,body[data-study] .side-label>span{position:absolute;left:8%;top:50%;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);white-space:nowrap;font-family:'Alumni Sans',sans-serif;font-weight:700;font-size:min(6.6vw,7.8svh);line-height:1;letter-spacing:-.025em;font-feature-settings:normal}
+@media(min-width:1051px){body .side-label>span,body[data-study] .side-label>span{font-size:min(4.7vw,7.2dvh)}}
+@media(max-aspect-ratio:1/1){body .side-label>span,body[data-study] .side-label>span{font-size:7vw}}
