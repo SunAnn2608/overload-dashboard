@@ -170,5 +170,7 @@ window.studyViews.student=()=>{student();summaryPanel('Паспорт Student St
 window.studyViews.osmi=()=>{osmi();osmiExtra();summaryPanel('Паспорт OSMI 2017–2021','Внешний источник; парные ответы выделены отдельно', [['Исходные анкеты',1836],['После отбора по IT-роли',1463],['Доступны возрастные данные',1461],['Полные парные ответы',903]]);};
 window.studyViews.compare=()=>{compare();validationExtra();};
 
+// Reset scenario-only state before the shared reset handler re-renders the page.
+$('#reset').addEventListener('click',()=>{v4Correlation='pearson';v4Scenario='mid';},true);
 // Re-render once the v4 view overrides are registered.
 render();
