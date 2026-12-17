@@ -44,6 +44,17 @@ function ownV4(){
    txt(codingSensitivity,412,barY+5,(v.share*100).toFixed(1)+'% · n='+v.eligible,'start',{'font-size':9});
   });
  });
+ const pairN=panel('Доступность пар качественных признаков','Число совместно заполненных ответов, а не коэффициент корреляции; знаменатели различаются из-за пропусков.',[['Больше пар',P.green]]);
+ const pairX=142,pairY=10,pairW=55,pairH=25,maxPair=28;
+ for(let i=0;i<6;i++){
+  txt(pairN,pairX-8,pairY+i*pairH+15,d.codingPairN.labels[i],'end',{'font-size':10});
+  for(let j=0;j<6;j++){
+   const value=d.codingPairN.values[i][j],cell=rect(pairN,pairX+j*pairW,pairY+i*pairH,50,20,P.green,{opacity:.12+.75*value/maxPair,stroke:'#777','stroke-width':.5});
+   txt(pairN,pairX+j*pairW+25,pairY+i*pairH+14,value,'middle',{'font-size':10,'font-weight':700});
+   tooltip(cell,d.codingPairN.labels[i]+' × '+d.codingPairN.labels[j]+': '+value+' совместно заполненных пар');
+  }
+  txt(pairN,pairX+i*pairW+25,176,d.codingPairN.labels[i],'middle',{'font-size':9});
+ }
  if(S.wave==='2'){
   const unavailable=panel('Количественные модели и корреляции','Во второй волне числовые оценки нагрузки не собирались; расчёты на этой подвыборке недоступны.');
   txt(unavailable,270,92,'Недостаточно данных для расчёта','middle');
