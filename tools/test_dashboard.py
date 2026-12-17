@@ -15,8 +15,10 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     errors = []
     console_errors = []
+    failed_requests = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
+    page.on("requestfailed", lambda request: failed_requests.append(request.url))
     page.goto(url)
     page.wait_for_timeout(1500)
     assert page.locator(".panel").count() >= 5, {
@@ -85,6 +87,8 @@ with sync_playwright() as pw:
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
     assert not errors, errors
+    assert not console_errors, console_errors
+    assert not failed_requests, failed_requests
 
     # Regression check: the auxiliary descriptive-statistics page remains intact.
     aux_url = (Path(__file__).resolve().parents[1] / "opisatelnaya-statistika.html").as_uri()
@@ -92,5 +96,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(800)
     assert page.locator(".panel").count() >= 4
     assert not errors, errors
+    assert not console_errors, console_errors
+    assert not failed_requests, failed_requests
     browser.close()
 print("Dashboard v4 smoke checks passed.")
