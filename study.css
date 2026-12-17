@@ -55,9 +55,5 @@ body{background-image:var(--rose)}
 
 body[data-study] .side-label{transform:none;background:var(--cover-stripe);background-size:100% 100%}
 body[data-study] .side-label>span{position:static;transform:rotate(180deg)}
-.study-sticker{display:none}
-@media(min-width:1051px){
- body[data-study] .masthead .character{visibility:hidden}
- .reset-row{position:relative;grid-area:1/3;align-self:center;display:flex;align-items:center}
- .study-sticker{display:block;position:absolute;right:-.65vw;bottom:0;transform:translateY(7.317%);width:min(12vw,21dvh);height:auto;pointer-events:none}
-}
+
+body[data-study] .masthead .character{height:auto;transform:translateY(var(--duck-offset,0px))}

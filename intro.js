@@ -5,7 +5,7 @@ let current = 0, timer, startX, dragged = false;
 function schedule() {
   clearTimeout(timer);
   if (!reduced.matches && !document.hidden && startX == null && !stage.contains(document.activeElement))
-    timer = setTimeout(() => change(1), 5500);
+    timer = setTimeout(() => change(1), 2500);
 }
 function change(direction, manual = false) {
   const previous = slides[current];

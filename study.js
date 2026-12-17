@@ -12,3 +12,20 @@ function summaryPanel(title,note,rows){
  });
 }
 window.studyViews={};
+
+{
+  const duck = document.querySelector('.masthead .character');
+  const reset = document.querySelector('#reset');
+  const alignDuck = () => {
+    if (!duck.naturalHeight || !reset.getClientRects().length) return;
+    duck.style.setProperty('--duck-offset', '0px');
+    const box = duck.getBoundingClientRect();
+    const visibleBottom = box.top + box.height * 833 / 906;
+    duck.style.setProperty('--duck-offset', (reset.getBoundingClientRect().bottom - visibleBottom) + 'px');
+  };
+  const observer = new ResizeObserver(alignDuck);
+  [duck, reset, document.querySelector('.dashboard'), document.querySelector('.masthead')].forEach(el => observer.observe(el));
+  duck.addEventListener('load', alignDuck);
+  window.addEventListener('resize', alignDuck);
+  alignDuck();
+}
