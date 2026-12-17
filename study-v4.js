@@ -126,7 +126,7 @@ function osmiExtra(){
  }
  const chart=panel('Ранговая связь OSMI по годам','ρ Спирмена между парными ответами; n — число полных пар в каждом году.');
  const xStart=64,step=88,base=145,scale=205;
- line(chart,42,base,520,base,'axis');
+ for(let v=0;v<=.6;v+=.2){const y=base-v*scale;line(chart,42,y,520,y,'gridline');txt(chart,34,y+4,v.toFixed(1),'end',{'font-size':10});}
  d.rankByYear.forEach((r,i)=>{
   const x=xStart+i*step,h=r.rho*scale;
   rect(chart,x,base-h,42,h,P.green,{opacity:.8});
