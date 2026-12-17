@@ -80,6 +80,13 @@ function ownV4(){
   ['ρ Спирмена / R² LOO',formatMetric(sensitivity.rho)+' / '+formatMetric(sensitivity.r2)],
   ['MAE / MSE LOO',formatMetric(sensitivity.mae)+' / '+formatMetric(sensitivity.mse)]
  ]);
+ const range=d.scenarioRange;
+ summaryPanel('Полный диапазон 32 комбинаций кодирования','Минимум — максимум; не доверительный интервал',[
+  ['Наклон модели A',formatMetric(range.slope[0])+' … '+formatMetric(range.slope[1])],
+  ['ρ Спирмена',formatMetric(range.rho[0])+' … '+formatMetric(range.rho[1])],
+  ['MAE / MSE LOO',formatMetric(range.mae[0])+' … '+formatMetric(range.mae[1])+' / '+formatMetric(range.mse[0])+' … '+formatMetric(range.mse[1])],
+  ['R² LOO',formatMetric(range.r2loo[0])+' … '+formatMetric(range.r2loo[1])]
+ ]);
  const rows=d.metrics;
  const svg=panel('Сравнение моделей','MAE и MSE на обучении и при Leave-One-Out. R² показывается с отрицательными значениями.');
  const labels=['Контроль · fit','Контроль · LOO','A · fit','A · LOO','B · fit','B · LOO'];
