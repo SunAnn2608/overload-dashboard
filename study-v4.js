@@ -17,6 +17,13 @@ function ownV4(){
  summaryPanel('Состав исследовательского массива','Число записей интервью по волнам',[
   ['Первая волна',20],['Вторая волна',20],['Всего записей',40],['Количественная выборка нагрузки',12]
  ]);
+ const coding=panel('Кодировка интервью','Да / нет / не зафиксировано. Знаменатель показан отдельно; плановые паузы доступны только в первой волне.');
+ d.coding.forEach((r,i)=>{
+  const y=15+i*27;
+  txt(coding,10,y+13,r.field);
+  txt(coding,530,y+13,r.yes+' / '+r.no+' / '+r.missing+' · n='+r.eligible,'end',{'font-size':12});
+  line(coding,10,y+20,530,y+20,'gridline');
+ });
  filter('correlation','Метод корреляции',[['pearson','Пирсон'],['spearman','Спирмен']],v4Correlation,v=>v4Correlation=v);
  const matrix=d.correlation[v4Correlation],names=matrix.labels;
  const heat=panel('Корреляции собственных данных', (v4Correlation==='pearson'?'Пирсон':'Спирмен')+'. Числа показывают знак и величину коэффициента; n = 12 парных наблюдений.');
