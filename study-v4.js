@@ -154,6 +154,26 @@ function validationExtra(){
  summaryPanel('Средние значения по возрасту','Шкалы не объединяются: Own — прогноз 0–10; Student — среднее 1–5',d.byAge.map(r=>[
   String(r.age)+' лет',r.predictedLoad.toFixed(2)+' / 10 · '+r.studentMean.toFixed(2)+' / 5'
  ]));
+ const ownAgeChart=panel('Прогноз собственной нагрузки по возрасту','Модель A; шкала 0–10. n Own по возрастным группам указан под осью.');
+ const ownBase=145,ownScale=12,ageX=[88,198,308,418];
+ for(let tick=0;tick<=10;tick+=5){const y=ownBase-tick*ownScale;line(ownAgeChart,48,y,520,y,'gridline');txt(ownAgeChart,40,y+4,tick,'end',{'font-size':10});}
+ d.byAge.forEach((r,i)=>{
+  const x=ageX[i],h=r.predictedLoad*ownScale;
+  rect(ownAgeChart,x,ownBase-h,42,h,P.orange,{opacity:.82});
+  txt(ownAgeChart,x+21,ownBase-h-7,r.predictedLoad.toFixed(2),'middle',{'font-size':10,'font-weight':700});
+  txt(ownAgeChart,x+21,164,r.age,'middle');
+  txt(ownAgeChart,x+21,180,'n='+r.ownN,'middle',{'font-size':10});
+ });
+ const studentAgeChart=panel('Средняя оценка Student по возрасту','Внешний источник; исходная шкала 1–5. n Student указан под осью.');
+ const studentBase=145,studentScale=24;
+ for(let tick=0;tick<=5;tick++){const y=studentBase-tick*studentScale;line(studentAgeChart,48,y,520,y,'gridline');txt(studentAgeChart,40,y+4,tick,'end',{'font-size':10});}
+ d.byAge.forEach((r,i)=>{
+  const x=ageX[i],h=r.studentMean*studentScale;
+  rect(studentAgeChart,x,studentBase-h,42,h,P.purple,{opacity:.82});
+  txt(studentAgeChart,x+21,studentBase-h-7,r.studentMean.toFixed(2),'middle',{'font-size':10,'font-weight':700});
+  txt(studentAgeChart,x+21,164,r.age,'middle');
+  txt(studentAgeChart,x+21,180,'n='+r.studentN,'middle',{'font-size':10});
+ });
  summaryPanel('Ранговое сопоставление','Разные шкалы и уровни наблюдения; это внешнее сопоставление, не оценка общей ошибки',[
   ['Own · 7 интервью, нижние / средние / верхние',fixed(d.ownRhoByScenario.lower,3)+' / '+fixed(d.ownRhoByScenario.mid,3)+' / '+fixed(d.ownRhoByScenario.upper,3)],
   ['Student · возраст и перегруженность, n=750',fixed(d.studentAgeRho,3)],
