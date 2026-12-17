@@ -33,6 +33,17 @@ function ownV4(){
   txt(coding,530,y+13,r.yes+' / '+r.no+' / '+r.missing+' · n='+r.eligible,'end',{'font-size':12});
   line(coding,10,y+20,530,y+20,'gridline');
  });
+ const codingSensitivity=panel('Устойчивость качественной кодировки','Доля известных ответов = (да + нет) / применимые записи. Сравнение полного набора и исключения двух записей каждой волны.',
+  [['Все записи',P.orange],['Без двух W1',P.purple],['Без двух W2',P.green]]);
+ d.codingSensitivity.forEach((r,i)=>{
+  const y=13+i*28;
+  txt(codingSensitivity,145,y+16,r.field,'end',{'font-size':10});
+  [['all',P.orange],['withoutW1',P.purple],['withoutW2',P.green]].forEach(([key,color],j)=>{
+   const v=r[key],barY=y+j*7;
+   rect(codingSensitivity,155,barY,250*v.share,5,color,{opacity:.85});
+   txt(codingSensitivity,412,barY+5,(v.share*100).toFixed(1)+'% · n='+v.eligible,'start',{'font-size':9});
+  });
+ });
  if(S.wave==='2'){
   const unavailable=panel('Количественные модели и корреляции','Во второй волне числовые оценки нагрузки не собирались; расчёты на этой подвыборке недоступны.');
   txt(unavailable,270,92,'Недостаточно данных для расчёта','middle');
