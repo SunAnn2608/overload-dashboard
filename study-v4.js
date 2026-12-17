@@ -52,6 +52,23 @@ function ownV4(){
   ['B: нагрузка = 10,141 − 0,210 × возраст + 1,500 × учёба','n = 12'],
   ['Контроль: среднее обучающей выборки','6,792 балла']
  ]);
+ const curves=panel('Регрессионные линии и 95% интервалы','Середины диапазонов; точечные 95% интервалы среднего прогноза. Индивидуальные наблюдения не показаны.',[
+  ['Модель A',P.orange],['B · учёба не указана',P.purple],['B · учёба указана',P.green]
+ ]);
+ const xx=age=>54+(age-18)*56.5,yy=value=>158-value*11.5;
+ for(let v=0;v<=12;v+=2){line(curves,48,yy(v),520,yy(v),'gridline');txt(curves,40,yy(v)+4,v,'end');}
+ for(let age=18;age<=26;age+=2){const x=xx(age);line(curves,x,18,x,158,'gridline');txt(curves,x,176,age,'middle');}
+ const drawCurve=(curve,color)=>{
+  const upper=curve.hi.map((v,i)=>xx(d.regressionLines.ages[i])+','+yy(v));
+  const lower=[...curve.lo].reverse().map((v,i)=>xx(d.regressionLines.ages[curve.lo.length-1-i])+','+yy(v));
+  add(curves,'polygon',{points:upper.concat(lower).join(' '),fill:color,opacity:.13,'pointer-events':'none'});
+  add(curves,'polyline',{points:curve.fit.map((v,i)=>xx(d.regressionLines.ages[i])+','+yy(v)).join(' '),fill:'none',stroke:color,'stroke-width':2.5,'pointer-events':'none'});
+ };
+ drawCurve(d.regressionLines.A,P.orange);
+ drawCurve(d.regressionLines.B0,P.purple);
+ drawCurve(d.regressionLines.B1,P.green);
+ txt(curves,285,188,'Возраст, лет','middle');
+
  filter('scenario','Кодирование диапазонов',[
   ['lower','Нижние границы'],['mid','Середины диапазонов'],['upper','Верхние границы']
  ],v4Scenario,v=>v4Scenario=v);
