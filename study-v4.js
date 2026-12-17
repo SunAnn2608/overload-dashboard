@@ -67,6 +67,10 @@ function ownV4(){
   ['B · Koenker–Breusch–Pagan p',formatMetric(d.tests[1].bpP)],
   ['A · Jarque–Bera p',formatMetric(d.tests[0].jbP)],
   ['B · Jarque–Bera p',formatMetric(d.tests[1].jbP)],
+  ['A · максимальный Cook',formatMetric(d.influence[0].maxCook)+'; выше порога: '+d.influence[0].highCook],
+  ['B · максимальный Cook',formatMetric(d.influence[1].maxCook)+'; выше порога: '+d.influence[1].highCook],
+  ['A · максимальный leverage',formatMetric(d.influence[0].maxLeverage)],
+  ['B · максимальный leverage',formatMetric(d.influence[1].maxLeverage)],
   ['LOO R² модели A',formatMetric(rows[3].r2)],
   ['LOO R² модели B',formatMetric(rows[5].r2)]
  ]);
