@@ -115,5 +115,14 @@ with sync_playwright() as pw:
     assert not errors, errors
     assert not console_errors, console_errors
     assert not failed_requests, failed_requests
+
+    # Main landing page and its existing intro transition still load.
+    home_url = (Path(__file__).resolve().parents[1] / "index.html").as_uri()
+    page.goto(home_url)
+    page.wait_for_timeout(800)
+    assert page.locator("body").is_visible()
+    assert not errors, errors
+    assert not console_errors, console_errors
+    assert not failed_requests, failed_requests
     browser.close()
 print("Dashboard v4 smoke checks passed.")
