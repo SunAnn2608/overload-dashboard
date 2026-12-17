@@ -7,7 +7,7 @@ const short=['Нагрузка','Отдых','Сон','Стресс'];
 const fixed=(n,k=3)=>Number(n).toFixed(k).replace('.',',');
 const sum=(a,f)=>a.reduce((z,r)=>z+r.n*f(r),0);
 const dot=(a,b)=>a.reduce((v,t,i)=>v+t*b[i],0);
-const cases=StudyData.rows.map(([x,r,s,y,t,test,n])=>({v:[x,r,s,y],y,t,test,n}));
+const cases=[]
 function modelPanel(){
  const model=S.source==='student'?'A':'B',j=model==='A'?0:study.feature,group=study.group;
  $('.dashboard').classList.add('study');
