@@ -93,7 +93,9 @@ with sync_playwright() as pw:
 
     page.locator('[data-source="compare"]').click()
     assert page.locator(".panel").count() >= 7
-    assert "Матрица сопоставимости источников" in page.locator("#charts").text_content().replace("\xa0", " ")
+    compare_text = page.locator("#charts").text_content().replace("\xa0", " ")
+    assert "Матрица сопоставимости источников" in compare_text
+    assert "NaN" not in compare_text and "Infinity" not in compare_text
     validation_text = page.locator("#charts").text_content().replace("\xa0", " ")
     assert "Прогноз собственной нагрузки по возрасту" in validation_text
     assert "Средняя оценка Student по возрасту" in validation_text
