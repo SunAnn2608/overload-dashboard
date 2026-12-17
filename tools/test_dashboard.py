@@ -49,7 +49,7 @@ with sync_playwright() as pw:
 
     page.locator('[data-source="osmi"]').click()
     assert page.locator(".panel").count() >= 6
-    assert "Парные ответы OSMI" in page.locator("#charts").inner_text()
+    assert "Парные ответы OSMI" in page.locator("#charts").inner_text(), {"page_errors": errors, "charts": page.locator("#charts").inner_text()}
     assert "Паспорт OSMI" in page.locator("#charts").inner_text()
 
     page.locator('[data-source="compare"]').click()
