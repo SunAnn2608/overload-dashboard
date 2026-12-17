@@ -39,6 +39,7 @@ with sync_playwright() as pw:
     own_text = page.locator("#charts").text_content().replace("\xa0", " ")
     assert "Возрастной профиль" in own_text
     assert "Устойчивость качественной кодировки" in own_text
+    assert "r Пирсона" in own_text
     assert page.locator(".tab").count() == 4
 
     page.select_option('select[name="wave"]', "1")
