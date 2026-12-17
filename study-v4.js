@@ -20,6 +20,12 @@ function ownV4(){
  summaryPanel('Контексты интервью','Число записей в выбранной выборке',d.contexts.map(r=>[
   r.context,S.wave==='1'?r.wave1:S.wave==='2'?r.wave2:r.n
  ]));
+ summaryPanel('Возрастной профиль полной выборки','Агрегаты по 40 записям интервью; не пересчитываются при фильтре волны',[
+  ['Средний возраст',fixed(d.profile.meanAge,1)+' года'],
+  ['Медианный возраст',d.profile.medianAge+' года'],
+  ['Стандартное отклонение',fixed(d.profile.sdAge,2)+' года'],
+  ['Диапазон',d.profile.minAge+'–'+d.profile.maxAge+' лет']
+ ]);
  const coding=panel('Кодировка интервью','Да / нет / не зафиксировано. Знаменатель показан отдельно; плановые паузы доступны только в первой волне.');
  (S.wave==='all'?d.coding:d.codingByWave[S.wave]).forEach((r,i)=>{
   const y=15+i*27;
