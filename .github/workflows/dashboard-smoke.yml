@@ -22,6 +22,6 @@ jobs:
         run: |
           node --check study-v4.js
           node --check research-v4-data.js
-          python -m py_compile tools/test_dashboard.py
+          python -m py_compile tools/test_dashboard.py tools/build_research_v4_data.py
       - name: Run dashboard smoke tests
         run: python tools/test_dashboard.py
