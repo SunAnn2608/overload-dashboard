@@ -91,7 +91,15 @@ window.OVERLOAD_V4 = {
     {context:"Рабочий контекст",wave1:6,wave2:10,n:16},
     {context:"Статус не уточнён",wave1:0,wave2:8,n:8}
   ],
-  coding:[
+  codingSensitivity:[
+ {field:"Нарушение сна",all:{eligible:40,known:23,share:.575},withoutW1:{eligible:38,known:21,share:.552632},withoutW2:{eligible:38,known:22,share:.578947}},
+ {field:"Снижение концентрации",all:{eligible:40,known:18,share:.45},withoutW1:{eligible:38,known:18,share:.473684},withoutW2:{eligible:38,known:16,share:.421053}},
+ {field:"Прерывание отдыха",all:{eligible:40,known:28,share:.7},withoutW1:{eligible:38,known:26,share:.684211},withoutW2:{eligible:38,known:27,share:.710526}},
+ {field:"Стресс или напряжение",all:{eligible:40,known:24,share:.6},withoutW1:{eligible:38,known:22,share:.578947},withoutW2:{eligible:38,known:23,share:.605263}},
+ {field:"Практики восстановления",all:{eligible:40,known:24,share:.6},withoutW1:{eligible:38,known:22,share:.578947},withoutW2:{eligible:38,known:23,share:.605263}},
+ {field:"Регулярные плановые паузы",all:{eligible:20,known:13,share:.65},withoutW1:{eligible:20,known:13,share:.65},withoutW2:{eligible:18,known:11,share:.611111}}
+ ],
+ coding:[
     {field:"Нарушение сна",eligible:40,yes:21,no:2,missing:17},
     {field:"Снижение концентрации",eligible:40,yes:18,no:0,missing:22},
     {field:"Прерывание отдыха",eligible:40,yes:27,no:1,missing:12},
