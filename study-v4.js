@@ -31,8 +31,14 @@ function ownV4(){
   const unavailable=panel('Количественные модели и корреляции','Во второй волне числовые оценки нагрузки не собирались; расчёты на этой подвыборке недоступны.');
   txt(unavailable,270,92,'Недостаточно данных для расчёта','middle');
  } else {
+ filter('scenario','Кодирование диапазонов',[
+  ['lower','Нижние границы'],['mid','Середины диапазонов'],['upper','Верхние границы']
+ ],v4Scenario,v=>v4Scenario=v);
+ const formatMetric=v=>Number(v).toFixed(3).replace('.',',');
+ const scenarioData=d.scenarioData[v4Scenario];
+ const sensitivity=d.sensitivity.find(r=>r.scenario===v4Scenario);
  filter('correlation','Метод корреляции',[['pearson','Пирсон'],['spearman','Спирмен']],v4Correlation,v=>v4Correlation=v);
- const matrix=d.correlation[v4Correlation],names=matrix.labels;
+ const matrix={...d.correlation[v4Correlation],values:d.correlationScenarios[v4Scenario][v4Correlation]},names=matrix.labels;
  const heat=panel('Корреляции собственных данных', (v4Correlation==='pearson'?'Пирсон':'Спирмен')+'. Оранжевый — положительная, фиолетовый — отрицательная связь; интенсивность отражает модуль коэффициента. n = 12.',[['Положительная',P.orange],['Отрицательная',P.purple]]);
  const x0=130,y0=8,cell=55;
  const cellColor=v=>v>=0?'#ff8a00':'#8747da';
@@ -46,14 +52,14 @@ function ownV4(){
    tooltip(cellRect,(v4Correlation==='pearson'?'Пирсон':'Спирмен')+': '+fixed(v,3)+'. Пар: 12');
   }
  }
- summaryPanel('Связи с нагрузкой','Спирмен; парные наблюдения. В редких категориях минимальная частота равна 1.',d.pairwise.map(r=>[
+ summaryPanel('Связи с нагрузкой','Спирмен; парные наблюдения. В редких категориях минимальная частота равна 1.',d.pairwiseScenarios[v4Scenario].map(r=>[
   r.variable,'ρ = '+fixed(r.rho,3)+' · n = '+r.n
  ]));
 
- summaryPanel('Модель A и модель B','Собственные интервью. Коэффициенты из актуального архива, без публикации индивидуальных наблюдений',[
-  ['A: нагрузка = 13,854 − 0,322 × возраст','n = 12'],
-  ['B: нагрузка = 10,141 − 0,210 × возраст + 1,500 × учёба','n = 12'],
-  ['Контроль: среднее обучающей выборки','6,792 балла']
+ summaryPanel('Модель A и модель B','Коэффициенты обновляются вместе со сценарием кодирования',[
+  ['A: y = '+formatMetric(scenarioData.betas.A[0])+' '+(scenarioData.betas.A[1]<0?'− ':'+ ')+formatMetric(Math.abs(scenarioData.betas.A[1]))+' × возраст','n = 12'],
+  ['B: y = '+formatMetric(scenarioData.betas.B[0])+' '+(scenarioData.betas.B[1]<0?'− ':'+ ')+formatMetric(Math.abs(scenarioData.betas.B[1]))+' × возраст + '+formatMetric(scenarioData.betas.B[2])+' × учёба','n = 12'],
+  ['Контроль: среднее обучающей выборки',formatMetric(scenarioData.controlMean)+' балла']
  ]);
  const curves=panel('Регрессионные линии и 95% интервалы','Середины диапазонов; точечные 95% t-интервалы среднего прогноза. Ось расширена до 12, так как верхняя граница CI может превышать шкалу нагрузки 0–10. В группе B без учёбы только 2 записи, поэтому интервал широк. Индивидуальные наблюдения не показаны.',[
   ['Модель A',P.orange],['B · учёба не указана',P.purple],['B · учёба указана',P.green]
@@ -67,17 +73,14 @@ function ownV4(){
   add(curves,'polygon',{points:upper.concat(lower).join(' '),fill:color,opacity:.13,'pointer-events':'none'});
   add(curves,'polyline',{points:curve.fit.map((v,i)=>xx(d.regressionLines.ages[i])+','+yy(v)).join(' '),fill:'none',stroke:color,'stroke-width':2.5,'pointer-events':'none'});
  };
- drawCurve(d.regressionLines.A,P.orange);
- drawCurve(d.regressionLines.B0,P.purple);
- drawCurve(d.regressionLines.B1,P.green);
+ const curvesData=d.regressionLines[v4Scenario];
+ drawCurve(curvesData.A,P.orange);
+ drawCurve(curvesData.B0,P.purple);
+ drawCurve(curvesData.B1,P.green);
  txt(curves,8,90,'Нагрузка, баллы 0–10','middle',{transform:'rotate(-90 8 90)','font-size':11});
  txt(curves,285,187,'Возраст, лет','middle');
 
- filter('scenario','Кодирование диапазонов',[
-  ['lower','Нижние границы'],['mid','Середины диапазонов'],['upper','Верхние границы']
- ],v4Scenario,v=>v4Scenario=v);
- const sensitivity=d.sensitivity.find(r=>r.scenario===v4Scenario);
- const formatMetric=v=>Number(v).toFixed(3).replace('.',',');
+
  summaryPanel('Чувствительность модели A','Это диапазон результатов сценариев кодирования, а не доверительный интервал',[
   ['Уравнение','y = '+formatMetric(sensitivity.intercept)+' '+(sensitivity.slope<0?'− ':'+ ')+formatMetric(Math.abs(sensitivity.slope))+' × возраст'],
   ['ρ Спирмена / R² LOO',formatMetric(sensitivity.rho)+' / '+formatMetric(sensitivity.r2)],
@@ -90,7 +93,7 @@ function ownV4(){
   ['MAE / MSE LOO',formatMetric(range.mae[0])+' … '+formatMetric(range.mae[1])+' / '+formatMetric(range.mse[0])+' … '+formatMetric(range.mse[1])],
   ['R² LOO',formatMetric(range.r2loo[0])+' … '+formatMetric(range.r2loo[1])]
  ]);
- const rows=d.metrics;
+ const rows=scenarioData.metrics;
  const svg=panel('Сравнение моделей','MAE и MSE на обучении и при Leave-One-Out. R² показывается с отрицательными значениями.');
  const labels=['Контроль · fit','Контроль · LOO','A · fit','A · LOO','B · fit','B · LOO'];
  const metrics=rows.map((r,i)=>[labels[i], 'MAE '+formatMetric(r.mae)+'; MSE '+formatMetric(r.mse)+'; R² '+formatMetric(r.r2)]);
