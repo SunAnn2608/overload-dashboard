@@ -23,8 +23,9 @@ function modelPanel(){
  const a=StudyData.models[0],b=StudyData.models[3],m=model==='A'?a:b;
  const prediction=(r,fit)=>dot(fit.b,fit===a?[1,r.v[0]]:[1,...r.v.slice(0,3)]);
  const metric=(fit,k)=>sum(test,r=>Math.abs(r.y-prediction(r,fit))**k)/count(test);
+ const r2=fit=>1-metric(fit,2)*count(test)/sum(test,r=>(r.y-sum(test,d=>d.y)/count(test))**2);
  stats([['Обучение',count(train)],['Тест',count(test)],['MAE на тесте',fixed(metric(m,1))]]);
- $('#selection').textContent='Модель '+model+'  /  '+(model==='A'?fields[j]:'Нагрузка, трудности с отдыхом и сном')+'  /  R² на тесте = '+fixed(1-metric(m,2)*count(test)/sum(test,r=>(r.y-sum(test,d=>d.y)/count(test))**2));
+ $('#selection').textContent='Модель '+model+': стресс = '+fixed(m.b[0],4)+m.b.slice(1).map((b,i)=>(b<0?' − ':' + ')+fixed(Math.abs(b),4)+' × '+short[i].toLowerCase()).join('')+'. R² на тесте: A '+fixed(r2(a))+'; B '+fixed(r2(b));
  $('#hint').textContent='';
  const x=v=>52+(v-1)*110,y=v=>149-(v-1)*33;
  let s=panel(fields[j]+' и стресс','По горизонтали — '+short[j].toLowerCase()+', по вертикали — стресс (баллы)');
@@ -105,9 +106,9 @@ function modelPanel(){
   });
  }
 }
-const sections={own:['Текущая нагрузка','Интервью первой волны, оценки от 0 до 10'],student:['Модель A','Student Stress Monitoring, стресс по учебной нагрузке'],osmi:['Модель B','Student Stress Monitoring, стресс по трём признакам'],compare:['Проверка по рангам','Учебный контекст, общие возрасты от 18 до 21 года']};
+const sections={own:['Собственные данные: текущая нагрузка','Интервью первой волны, оценки от 0 до 10'],student:['Дополнительный анализ Student: модель A','Только внешний источник, стресс по учебной нагрузке'],osmi:['Дополнительный анализ Student: модель B','Только внешний источник, стресс по трём признакам'],compare:['Внешнее сопоставление','Student для учебного контекста, OSMI для рабочего контекста']};
 Object.assign(about,sections);
-let scope='wave1';
+let scope='wave1', externalSource='student', externalYear='all';
 function summaryPanel(title,note,rows){
  const svg=panel(title,note);
  rows.forEach(([label,value],i)=>{
@@ -117,6 +118,7 @@ function summaryPanel(title,note,rows){
  });
 }
 function loadPanel(){
+ $('#hint').textContent='';
  filter('scope','Выборка',[['wave1','Первая волна'],['academic','С учёбой'],['common','Учёба 18–21']],scope,v=>scope=v);
  const d=InterviewStudy[scope];
  stats([['В расчёте',d.n],['MAE',fixed(d.mae)],['R² по прогнозам',fixed(d.r2_loo)]]);
@@ -140,9 +142,12 @@ function loadPanel(){
  ['ρ Спирмена по серединам',fixed(d.rho)],...d.bounds.map(([l,h],i)=>[['Наклон, баллы за год','ρ Спирмена','MAE, баллы'][i],fixed(l)+' … '+fixed(h)])]);
 }
 function externalPanel(){
+ $('#hint').textContent='';
+ filter('externalSource','Источник',[['student','Student Stress Monitoring'],['osmi','OSMI Mental Health Survey']],externalSource,v=>{externalSource=v;externalYear='all'});
+ if(externalSource==='osmi'){osmiContextPanel();return;}
  const d=InterviewStudy.external;
  stats([['Интервью',7],['Анкеты Student',750],['ρ прогноза',fixed(d.rho)]]);
- $('#selection').textContent='Внешняя проверка порядка оценок нагрузки. Шкалы разные, модели стресса A и B здесь не применяются';
+ $('#selection').textContent='Сопоставление порядка оценок нагрузки по возрасту. Разные вопросы и шкалы: проверка абсолютной точности невозможна.';
  const names=['18','19','20','21'];
  for(const [title,values,cap,color,sub] of [
   ['Прогноз по интервью',d.forecast,10,P.purple,'Текущая нагрузка, баллы от 0 до 10'],
@@ -154,6 +159,30 @@ function externalPanel(){
  ['Возраст и нагрузка в интервью, ρ',fixed(d.own)],['Возраст и перегрузка в Student, ρ',fixed(d.student)],['Прогноз и ответы Student, ρ',fixed(d.rho)],['Прогноз и ответы Student, τ Кендалла',fixed(d.tau)]]);
  summaryPanel('Состав Student','Количество анкет каждого возраста',names.map((x,i)=>[x+' '+(i===3?'год':'лет'),d.counts[i]]));
 }
+function osmiContextPanel(){
+ // Own counts are the already published PDF's "Рабочий контекст (n = 16)" category.
+ // Do not infer missing responses, match individuals, or fit interview scores to OSMI.
+ const ownCounts=[[9,0,7],[11,0,5],[7,1,8]];
+ const names=['Никогда','Редко','Иногда','Часто','Не применимо'];
+ const values=['Never','Rarely','Sometimes','Often','Not applicable to me'];
+ const years=[...new Set(D.osmi.map(r=>r.year))].sort();
+ filter('externalYear','Год OSMI',[['all','Все годы'],...years.map(y=>[String(y),String(y)])],externalYear,v=>externalYear=v);
+ const rows=D.osmi.filter(r=>externalYear==='all'||String(r.year)===externalYear);
+ const total=count(rows), aggregate=key=>values.map(v=>count(rows.filter(r=>r[key]===v)));
+ const untreated=aggregate('interference_untreated'),treated=aggregate('interference_treated');
+ const paired=count(rows.filter(r=>values.slice(0,4).includes(r.interference_untreated)&&values.slice(0,4).includes(r.interference_treated)));
+ stats([['Интервью',16],['Анкеты OSMI',total],['Парных применимых ответов',paired]]);
+ $('#selection').textContent='Рабочий контекст: разные вопросы, шкалы и участники. Только тематическое сопоставление, не проверка точности модели.';
+ let svg=panel('Собственные интервью','Категория «Рабочий контекст» из отчёта, 16 записей',[['Есть',P.green],['Отрицается',P.purple],['Нет записи',P.gray]]);
+ horizontal(svg,['Стресс','Перенос отдыха','Нарушение сна'].map((label,i)=>({label,values:ownCounts[i].map((n,j)=>({n,color:[P.green,P.purple,P.gray][j],tip:label+': '+['есть','отрицается','нет записи'][j]+' — '+n}))})),16);
+ const cap=Math.max(4,Math.ceil(Math.max(...untreated,...treated)/4)*4);
+ for(const [title,counts,color] of [['Влияние на работу без лечения',untreated,P.orange],['Влияние при эффективном лечении',treated,P.purple]]){
+   svg=panel(title,'OSMI: частота влияния психического состояния на работу, анкеты');
+   groupedBars(svg,names,[{name:title,values:counts,color}],cap,{labels:true});
+ }
+ summaryPanel('Доступные ответы OSMI','«Не применимо» показано отдельно, не считается отрицательным ответом',[
+  ['Анкеты за выбранный период',total],['Применимые ответы без лечения',total-untreated[4]],['Ответы при эффективном лечении',total-treated[4]],['Применимые ответы на оба вопроса',paired]]);
+}
 window.studyViews={own:loadPanel,student:modelPanel,osmi:modelPanel,compare:externalPanel};
 function switchModel(tag){
  S.source=tag==='B'?'osmi':'student';study.focus=null;render();
@@ -161,6 +190,6 @@ function switchModel(tag){
 $('.dashboard').classList.add('study');
 document.addEventListener('change',e=>{if(e.target.closest('#filters'))study.focus=null},true);
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{study.focus=null},true));
-$('#reset').addEventListener('click',()=>{scope='wave1';Object.assign(study,{feature:0,group:'all',focus:null})},true);
+$('#reset').addEventListener('click',()=>{scope='wave1';externalSource='student';externalYear='all';Object.assign(study,{feature:0,group:'all',focus:null})},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')study.focus=null},true);
 S.source='own';render();
