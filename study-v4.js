@@ -111,18 +111,31 @@ function model(){
  }else if(view==='pairs'){
  summaryPanel('Связи с нагрузкой','Спирмен, число полных пар указано отдельно',research.pairwiseScenarios[scenario].map(x=>[x.variable,'ρ = '+fixed(x.rho)+', n = '+x.n]));
  }else{
- svg=panel('Матрица корреляций',(view==='pearson'?'Пирсон':'Спирмен')+', 12 интервью. Сиреневый — минус, красный — плюс');
+ svg=panel('Матрица корреляций',(view==='pearson'?'Пирсон':'Спирмен')+', 12 интервью. Фиолетовый — минус, розовый и оранжевый — плюс');
  const names=['Возраст','Учёба','Нагрузка'];
  names.forEach((name,i)=>{
  txt(svg,105,35+i*50,name,'end');txt(svg,175+i*128,178,name,'middle');
  names.forEach((other,j)=>{
  const x=112+j*128,y=6+i*50,v=research.correlationScenarios[scenario][view][i][j],id='fire'+i+j;
  const g=add(svg.querySelector('defs'),'linearGradient',{id,x1:0,x2:0,y1:0,y2:1});
- const exact={
- '1.000':['#ff5655','#ff3635'],'-0.482':['#cfafde','#c6a0d8'],'-0.372':['#dac0df','#d3b4d9'],'0.386':['#ffbaaa','#ffad9a'],
- '-0.496':['#cdadde','#c49dd8'],'-0.178':['#eddedf','#ead8d9'],'0.163':['#ffe0c9','#ffdabf']};
- const base=[255,244,226].map((c,k)=>Math.round(c+Math.abs(v)*((v<0?[135,64,214]:[255,54,53])[k]-c)));
- const shades=exact[v.toFixed(3)]||[base.map(c=>Math.round(c+.16*(255-c))),base].map(c=>'rgb('+c.join(',')+')');
+ // The cell gradients follow the signed correlation palette in the PDF.
+ const stops=[
+ [-1,'#8747da','#a767e5'],
+ [-0.496,'#b66ce6','#cf8aec'],
+ [-0.482,'#b86ee7','#d18ded'],
+ [-0.372,'#c679eb','#dda8ef'],
+ [-0.178,'#dca7ef','#f2d8f3'],
+ [0,'#fff5f6','#fff5f6'],
+ [0.163,'#fef0f3','#f9c7db'],
+ [0.386,'#f9c2d8','#f398c0'],
+ [0.5,'#f7b3cd','#f28dba'],
+ [1,'#fb8b34','#ff8a00']
+ ];
+ const value=Math.max(-1,Math.min(1,Number(v.toFixed(3))));
+ const hi=Math.max(1,stops.findIndex(stop=>value<=stop[0]));
+ const lo=stops[hi-1],up=stops[hi],t=(value-lo[0])/(up[0]-lo[0]);
+ const interpolate=(a,b)=>'rgb('+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-t)+parseInt(b.slice(k,k+2),16)*t)).join(',')+')';
+ const shades=[1,2].map(k=>interpolate(lo[k],up[k]));
  shades.forEach((color,k)=>add(g,'stop',{offset:k,'stop-color':color}));
   const label=name+' / '+other+', '+fixed(v,5);
  tooltip(rect(svg,x,y,126,48,'url(#'+id+')',{role:'img',tabindex:0,'aria-label':label}),label);
