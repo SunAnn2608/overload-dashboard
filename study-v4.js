@@ -166,7 +166,7 @@ function model(){
   const [i,j]=choice.pair.split(':').map(Number);
   const v=research.correlationScenarios[scenario][view][i][j];
   const studyPair=i===1||j===1;
-  $('#selection').textContent='Выбрана связь: '+names[i]+' и '+names[j]+', '+fixed(v)+'. '+(studyPair?'Модель B учитывает учёбу. Она выделена в сравнении.':'Модель A описывает связь возраста и нагрузки. Она выделена в сравнении.')+' Коэффициент рассчитан по всем 12 интервью.';
+  $('#selection').textContent='Выбрана связь: '+names[i].toLowerCase()+' и '+names[j].toLowerCase()+', '+fixed(v)+'. '+(studyPair?'Модель B учитывает учёбу. Она выделена в сравнении.':'Модель A описывает связь возраста и нагрузки. Она выделена в сравнении.')+' Коэффициент рассчитан по всем 12 интервью.';
   if(!studyPair||tag==='B')agePlot.parentElement.classList.add('correlation-linked');
  }
  }
@@ -201,6 +201,7 @@ function external(){
  for(const [name,key,max,color] of [['Прогноз по 7 интервью','predictedLoad',10,P.purple],['Средняя перегруженность Student','studentMean',5,P.orange]]){
  const svg=panel(name,'Возраст в годах, шкала '+(max===10?'0–10':'1–5')+' баллов');
  groupedBars(svg,d.ages,[{name,values:d.byAge.map(r=>+r[key].toFixed(2)),color,action:i=>{const age=String(d.ages[i]);choice.externalAge=choice.externalAge===age?null:age;render()},selection:selected?d.ages.find(age=>String(age)===choice.externalAge):undefined}],max,{labels:true,axis:'Возраст (лет)'});
+ svg.querySelectorAll('[data-value]').forEach(label=>label.textContent=label.textContent.replace('.',','));
  }
  summaryPanel('Общие возрасты','Число записей интервью / анкет Student',d.byAge.map(r=>[r.age+(r.age===21?' год':' лет'),r.ownN+' / '+r.studentN]));
  summaryPanel('Ранговое сопоставление','Прогноз по возрасту сопоставлен с каждой из 750 анкет',[
@@ -238,8 +239,8 @@ function external(){
   });
  });
  txt(mat,6,69,'Анкет');
- rect(mat,8,83,83,12,P.orange);
- [0,Math.round(max/2),max].forEach((value,i)=>txt(mat,8+i*83/2,112,value,'middle'));
+ rect(mat,8,83,76,12,P.orange);
+ [0,Math.round(max/2),max].forEach((value,i)=>txt(mat,8+i*76/2,112,value,['start','middle','end'][i]));
 
 }
 window.studyViews={own:overview,a:model,b:model,compare:external};
