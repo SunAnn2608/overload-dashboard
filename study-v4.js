@@ -184,15 +184,8 @@ function model(){
  rows.forEach((row,i)=>{
  const y=30+49*i;
  const hue=[P.pink,P.purple,P.orange][i];
- const rowPalettes=[
-  [[0,'#f28dba'],[.5,'#fad5e5'],[1,'#fff5f6']],
-  [[0,'#8747da'],[.5,'#f7a5d4'],[1,'#ffffff']],
-  [[0,'#ff3038'],[1/3,'#ff8a00'],[2/3,'#ffd51b'],[1,'#fff58a']]
- ];
- const rowFillId='comparison-row-'+i;
- const rowFill=add(svg.querySelector('defs'),'linearGradient',{id:rowFillId,gradientUnits:'userSpaceOnUse',x1:16,x2:532,y1:0,y2:0});
- rowPalettes[i].forEach(([offset,color])=>add(rowFill,'stop',{offset,'stop-color':color}));
- rect(svg,8,y,524,44,'url(#'+rowFillId+')');
+ const rowFill=['#fff2f7','#fff2f8','#fffae6'][i];
+ rect(svg,8,y,524,44,rowFill);
  rect(svg,8,y,8,44,hue);
  const bar=rect(svg,8,y,524,44,'transparent');
  if(i)mark(bar,'Открыть модель '+row.model,()=>{S.source=row.model.toLowerCase();render()},false,row.model===linkedModel);
