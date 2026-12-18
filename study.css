@@ -59,3 +59,8 @@ body[data-study] .side-label>span{position:static;transform:rotate(180deg)}
 body[data-study] .masthead .character{height:auto;transform:translateY(var(--duck-offset,0px))}
 
 @media (min-width:1051px){body[data-study] .masthead .character{width:min(13.3vw,23.3dvh)}}
+
+/* Match axis-label typography from the descriptive dashboard and link selected views. */
+.study .panel svg .comparison-heading{font-family:var(--display);font-weight:700}
+.study .panel.correlation-linked{border-color:#8747da;box-shadow:inset 0 0 0 1px #8747da}
+.study .legend i.legend-observation{width:9px;height:9px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 0 1px rgba(14,14,14,.15)}
