@@ -39,13 +39,24 @@ body{background-image:var(--rose)}
 @media(min-width:1051px){.side-label{background:linear-gradient(90deg,#ffd51b,#ff9a00,#ff5530)}}
 
 
-.tab[data-source=b]{--tab-pattern:var(--lime)}
-.tab[data-source=a]{--tab-fill:linear-gradient(0deg,#ff8a00 0%,#ffd51b 16.8%,#fffae6 31.284%)}
-.tab[data-source=b]{--tab-fill:linear-gradient(180deg,#f1ffee 63.32%,#85f46c 83.283%,#06c755 100%)}
-.tab[data-source=a]{--tab-active:linear-gradient(0deg,#ff8a00 0%,#ffd51b 26.67%,#fff 94.186%)}
-.tab[data-source=b]{--tab-active:linear-gradient(180deg,#fff 0%,#85f46c 50%,#06c755 100%)}
-.tab[data-source=a]{--tab-base:#fffae6}
-.tab[data-source=b]{--tab-base:#f1ffee}
+.tab[data-source=own]{
+ --tab-pattern:var(--lime);
+ --tab-fill:linear-gradient(180deg,#f1ffee 63.32%,#85f46c 83.283%,#06c755 100%);
+ --tab-active:linear-gradient(180deg,#fff 0%,#85f46c 50%,#06c755 100%);
+ --tab-base:#f1ffee;
+}
+.tab[data-source=a]{
+ --tab-pattern:var(--rose);
+ --tab-fill:linear-gradient(180deg,#fff2f8 74.39%,#f7a5d4 82.927%,#c87aeb 91.463%,#8747da 100%);
+ --tab-active:linear-gradient(180deg,#fff 0%,#f7a5d4 50%,#8747da 100%);
+ --tab-base:#fff2f8;
+}
+.tab[data-source=b]{
+ --tab-pattern:var(--warm);
+ --tab-fill:linear-gradient(0deg,#ff8a00 0%,#ffd51b 16.8%,#fffae6 31.284%);
+ --tab-active:linear-gradient(0deg,#ff8a00 0%,#ffd51b 26.67%,#fff 94.186%);
+ --tab-base:#fffae6;
+}
 .source-body{max-height:62vh;overflow:auto}
 .study .filter select{max-width:100%}
 @media(max-width:1050px){.study .filters{flex-wrap:wrap}.study .panel svg text{font-size:15px}}
