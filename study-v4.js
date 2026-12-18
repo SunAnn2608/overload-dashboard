@@ -1,8 +1,8 @@
 const plotData={"Amidfit": [{"group": 0, "age": 19.0, "y": 7.66667, "pred": 7.73156, "error": -0.06489}, {"group": 1, "age": 21.0, "y": 6.5, "pred": 7.08706, "error": -0.58706}, {"group": 2, "age": 24.4, "y": 6.5, "pred": 5.99141, "error": 0.50859}], "AmidLOO": [{"group": 0, "age": 19.0, "y": 7.66667, "pred": 7.7548, "error": -0.08813}, {"group": 1, "age": 21.0, "y": 6.5, "pred": 7.14906, "error": -0.64906}, {"group": 2, "age": 24.4, "y": 6.5, "pred": 6.10927, "error": 0.39073}], "Alowerfit": [{"group": 0, "age": 19.0, "y": 7.33333, "pred": 7.40508, "error": -0.07175}, {"group": 1, "age": 21.0, "y": 6.25, "pred": 6.8416, "error": -0.5916}, {"group": 2, "age": 24.4, "y": 6.4, "pred": 5.88368, "error": 0.51632}], "AlowerLOO": [{"group": 0, "age": 19.0, "y": 7.33333, "pred": 7.40077, "error": -0.06744}, {"group": 1, "age": 21.0, "y": 6.25, "pred": 6.90408, "error": -0.65408}, {"group": 2, "age": 24.4, "y": 6.4, "pred": 5.99172, "error": 0.40828}], "Aupperfit": [{"group": 0, "age": 19.0, "y": 8.0, "pred": 8.05804, "error": -0.05804}, {"group": 1, "age": 21.0, "y": 6.75, "pred": 7.33253, "error": -0.58253}, {"group": 2, "age": 24.4, "y": 6.6, "pred": 6.09915, "error": 0.50085}], "AupperLOO": [{"group": 0, "age": 19.0, "y": 8.0, "pred": 8.10883, "error": -0.10883}, {"group": 1, "age": 21.0, "y": 6.75, "pred": 7.39405, "error": -0.64405}, {"group": 2, "age": 24.4, "y": 6.6, "pred": 6.22681, "error": 0.37319}], "Bmidfit": [{"group": 0, "age": 19.0, "y": 7.66667, "pred": 7.65359, "error": 0.01307}, {"group": 1, "age": 21.0, "y": 6.5, "pred": 7.23393, "error": -0.73393}, {"group": 2, "age": 24.4, "y": 6.5, "pred": 5.9207, "error": 0.5793}], "BmidLOO": [{"group": 0, "age": 19.0, "y": 7.66667, "pred": 7.64285, "error": 0.02381}, {"group": 1, "age": 21.0, "y": 6.5, "pred": 7.31823, "error": -0.81823}, {"group": 2, "age": 24.4, "y": 6.5, "pred": 5.73441, "error": 0.76559}], "Blowerfit": [{"group": 0, "age": 19.0, "y": 7.33333, "pred": 7.33554, "error": -0.00221}, {"group": 1, "age": 21.0, "y": 6.25, "pred": 6.97259, "error": -0.72259}, {"group": 2, "age": 24.4, "y": 6.4, "pred": 5.8206, "error": 0.5794}], "BlowerLOO": [{"group": 0, "age": 19.0, "y": 7.33333, "pred": 7.29798, "error": 0.03536}, {"group": 1, "age": 21.0, "y": 6.25, "pred": 7.05558, "error": -0.80558}, {"group": 2, "age": 24.4, "y": 6.4, "pred": 5.61345, "error": 0.78655}], "Bupperfit": [{"group": 0, "age": 19.0, "y": 8.0, "pred": 7.97164, "error": 0.02836}, {"group": 1, "age": 21.0, "y": 6.75, "pred": 7.49527, "error": -0.74527}, {"group": 2, "age": 24.4, "y": 6.6, "pred": 6.02079, "error": 0.57921}], "BupperLOO": [{"group": 0, "age": 19.0, "y": 8.0, "pred": 7.98773, "error": 0.01227}, {"group": 1, "age": 21.0, "y": 6.75, "pred": 7.58087, "error": -0.83087}, {"group": 2, "age": 24.4, "y": 6.6, "pred": 5.85537, "error": 0.74463}]};
 const research=OVERLOAD_V4.own;
 ramps[P.pink]=[[0,'#fff5f6'],[50,'#fad5e5'],[100,'#f28dba']];
-ramps[P.orange]=[[0,'#ff3038'],[33.333,'#ff8a00'],[66.667,'#ffd51b'],[100,'#fff58a']];
-const initial={group:'all',sample:'LOO',scenario:'mid',view:'pearson',external:'student'};
+const initial={group:'all',sample:'LOO',scenario:'mid',view:'pearson',external:'student',pair:null,externalAge:null};
+let lastCurveKey='';
 const choice={...initial};
 $('.dashboard').classList.add('study');
 Object.assign(about,{
@@ -12,7 +12,7 @@ Object.assign(about,{
  compare:['Внешняя проверка','Разные вопросы и шкалы ограничивают сопоставление']
 });
 function selectResearch(key,label,options){
- filter(key,'',options,choice[key],v=>choice[key]=v);
+ filter(key,'',options,choice[key],v=>{choice[key]=v;if(key==='view'||key==='scenario')choice.pair=null;if(key==='external')choice.externalAge=null;});
  const node=$('select[name='+key+']');node.title=label;node.setAttribute('aria-label',label);
 }
 function overview(){
@@ -26,7 +26,7 @@ function overview(){
  const legend=waves.map(w=>['Волна '+w.wave,colors[w.wave-1]]);
  function bars(title,note,names,fn){
  const svg=panel(title,note,legend);
- groupedBars(svg,names,waves.map(w=>({name:'Волна '+w.wave,values:fn(w),color:colors[w.wave-1],action:()=>selectWave(w.wave)})),20,{labels:true});
+ groupedBars(svg,names,waves.map(w=>({name:'Волна '+w.wave,values:fn(w),color:colors[w.wave-1],action:()=>selectWave(w.wave)})),20,{labels:true,axis:'Количество записей'});
  }
  bars('Контексты интервью','Количество записей, нажмите столбец для выбора волны',['Учёба','Совмещение','Работа','Не уточнено'],w=>research.contexts.map(r=>r['wave'+w.wave]));
  bars('Возраст участников','Количество интервью по возрастным группам, лет',D.own.ageLabels,w=>w.ages);
@@ -64,21 +64,33 @@ function model(){
  stats([['MAE, баллы',fixed(r.mae)],['MSE, баллы²',fixed(r.mse)],['R²',fixed(r.r2)]]);
  $('#selection').textContent='Нагрузка = '+fixed(beta[0],4)+' − '+fixed(-beta[1],4)+' × возраст'+(tag==='B'?' + '+fixed(beta[2],4)+' × учёба':'')+'. '+(sample==='LOO'?'Каждый ответ проверяется по модели на остальных 11 записях.':'Ошибки на тех же 12 записях, по которым построена модель.');
  const curves=r.curves,ages=research.regressionLines.ages;
- const series=tag==='A'?[['A','Модель A',P.orange,18,26]]:[['B0','Работа',P.green,23,26],['B1','С учёбой',P.purple,18,25]];
+ const series=tag==='A'?[['A','Прогноз',P.orange,18,26]]:[['B0','Работа',P.green,23,26],['B1','С учёбой',P.purple,18,25]];
+ const observationColor=tag==='A'?P.purple:P.orange;
+ const curveKey=tag+scenario;
+ const animateCurves=(lastSource!==S.source||lastCurveKey!==curveKey)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof Element.prototype.animate==='function';
+ lastCurveKey=curveKey;
  const pts=plotData[tag+scenario+sample].filter(t=>choice.group==='all'||String(t.group)===choice.group);
  const grouped=plotData[tag+scenario+sample].length===3;
- let svg=panel('Возраст и нагрузка','Возраст (лет), нагрузка (баллы). '+(grouped?'Средние групп':'Круги — ответы')+', полосы — 95% ДИ',series.map(x=>[x[1],x[2]]));
+ let svg=panel('Возраст и нагрузка','Возраст, лет. Нагрузка, баллы. Линии — прогноз; полосы — 95% ДИ',[...series.map(x=>[x[1],x[2]]),[grouped?'Средние оценки':'Оценки интервью',observationColor]]);
+ const agePlot=svg;
+ svg.parentElement.querySelector('.legend span:last-child i').classList.add('legend-observation');
+ const ageGroup=age=>age<=20?'0':age===21?'1':age>=23?'2':null;
+ const toggleGroup=group=>{choice.group=choice.group===group?'all':group;render()};
  const X=x=>50+(x-18)*56,Y=y=>152-y*11;
  for(let i=0;i<=12;i+=2){line(svg,42,Y(i),515,Y(i),'gridline');txt(svg,32,Y(i)+4,i,'end')}
  ages.forEach(x=>txt(svg,X(x),177,x,'middle'));
  for(const [key,name,color,lo,hi] of series){
  const c=curves[key],ii=ages.map((a,i)=>i).filter(i=>ages[i]>=lo&&ages[i]<=hi);
  const points=k=>ii.map(i=>X(ages[i])+','+Y(c[k][i]));
- add(svg,'polygon',{points:[...points('hi'),...points('lo').reverse()].join(' '),fill:color,opacity:.16,'pointer-events':'none'});
- add(svg,'polyline',{points:points('fit').join(' '),fill:'none',stroke:color,'stroke-width':3,'pointer-events':'none'});
+ const band=add(svg,'polygon',{points:[...points('hi'),...points('lo').reverse()].join(' '),fill:paint(svg,color),opacity:.16,'pointer-events':'none','data-curve':key});
+ const curve=add(svg,'polyline',{points:points('fit').join(' '),fill:'none',stroke:paint(svg,color),'stroke-width':3,'stroke-linecap':'round','pointer-events':'none','data-curve':key});
+ if(animateCurves){const length=curve.getTotalLength();curve.style.strokeDasharray=String(length);curve.animate([{strokeDashoffset:length},{strokeDashoffset:0}],{duration:720,easing:'cubic-bezier(.22,.75,.28,1)',fill:'backwards'});band.animate([{opacity:0},{opacity:.16}],{duration:500,delay:180,fill:'backwards'});}
  for(const i of ii){
  const label=name+', возраст '+ages[i]+', прогноз '+fixed(c.fit[i])+', ДИ '+fixed(c.lo[i],2)+' … '+fixed(c.hi[i],2);
- tooltip(add(svg,'circle',{cx:X(ages[i]),cy:Y(c.fit[i]),r:5,fill:color,role:'img',tabindex:0,'aria-label':label}),label);
+ const point=add(svg,'circle',{cx:X(ages[i]),cy:Y(c.fit[i]),r:3.2,fill:color,role:'img',tabindex:0,'aria-label':label,'data-curve':key});
+ const group=ageGroup(ages[i]);
+ if(group!==null)mark(point,label+'. Выделить возрастную группу',()=>toggleGroup(group),choice.group!=='all'&&choice.group!==group,choice.group===group);
+ else tooltip(point,label);
  }}
  
  const groupNames=['18–20 лет','21 год','23–26 лет'];
@@ -89,10 +101,10 @@ function model(){
  const t=rows[0],cx=x(t),cy=y(t),w=(grouped?8:3.6)*Math.sqrt(rows.length);
  const [large,cook,lev]=r.flags[t.group];
  const flags='В группе: крупных остатков '+large+', влиятельных записей '+cook+', высокий рычаг у '+lev;
- const tipText=(grouped?groupNames[t.group]+', средние':('Записей '+rows.length))+', '+xlabel+' '+fixed(plot===svg?t.age:t.pred,2)+', '+ylabel+' '+fixed(plot===svg?t.y:t.error,2)+'. '+flags;
- const el=add(plot,'circle',{cx,cy,r:w,fill:paint(plot,P.purple),stroke:'#fff','stroke-width':1.6,tabindex:0,role:'img','aria-label':tipText,'data-age':t.group});
+ const tipText=(grouped?groupNames[t.group]+', средние':('Записей '+rows.length))+', '+xlabel+' '+fixed(plot===agePlot?t.age:t.pred,2)+', '+ylabel+' '+fixed(plot===agePlot?t.y:t.error,2)+'. '+flags;
+ const el=add(plot,'circle',{cx,cy,r:w,fill:paint(plot,observationColor),stroke:'#fff','stroke-width':1.6,tabindex:0,role:'img','aria-label':tipText,'data-age':t.group});
  el.style.cursor='pointer';
- const toggle=()=>{choice.group=choice.group===String(t.group)?'all':String(t.group);render()};
+ const toggle=()=>toggleGroup(String(t.group));
  el.setAttribute('role','button');el.setAttribute('aria-pressed',String(choice.group===String(t.group)));
  el.addEventListener('click',toggle);
  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
@@ -111,12 +123,12 @@ function model(){
  }else if(view==='pairs'){
  summaryPanel('Связи с нагрузкой','Спирмен, число полных пар указано отдельно',research.pairwiseScenarios[scenario].map(x=>[x.variable,'ρ = '+fixed(x.rho)+', n = '+x.n]));
  }else{
- svg=panel('Матрица корреляций',(view==='pearson'?'Пирсон':'Спирмен')+', 12 интервью. Фиолетовый — минус, розовый и оранжевый — плюс');
+ svg=panel('Матрица корреляций',(view==='pearson'?'Пирсон':'Спирмен')+', 12 интервью. Выберите пару переменных');
  const names=['Возраст','Учёба','Нагрузка'];
  names.forEach((name,i)=>{
- txt(svg,105,35+i*50,name,'end');txt(svg,175+i*128,178,name,'middle');
+ txt(svg,105,35+i*50,name,'end');txt(svg,170+i*116,178,name,'middle');
  names.forEach((other,j)=>{
- const x=112+j*128,y=6+i*50,v=research.correlationScenarios[scenario][view][i][j],id='fire'+i+j;
+ const x=112+j*116,y=6+i*50,v=research.correlationScenarios[scenario][view][i][j],id='fire'+i+j;
  const g=add(svg.querySelector('defs'),'linearGradient',{id,x1:0,x2:0,y1:0,y2:1});
  // The cell gradients follow the signed correlation palette in the PDF.
  const stops=[
@@ -138,9 +150,25 @@ function model(){
  const shades=[1,2].map(k=>interpolate(lo[k],up[k]));
  shades.forEach((color,k)=>add(g,'stop',{offset:k,'stop-color':color}));
   const label=name+' / '+other+', '+fixed(v,5);
- tooltip(rect(svg,x,y,126,48,'url(#'+id+')',{role:'img',tabindex:0,'aria-label':label}),label);
- txt(svg,x+63,y+29,fixed(v),'middle');
+ const pair=[Math.min(i,j),Math.max(i,j)].join(':');
+ const selected=choice.pair===pair;
+ const cell=rect(svg,x,y,114,48,'url(#'+id+')',{'data-cell':i+j,role:'img',tabindex:0,'aria-label':label});
+ if(i!==j){mark(cell,label,()=>{choice.pair=selected?null:pair;render()},!!choice.pair&&!selected,selected);cell.setAttribute('aria-pressed',String(selected));}
+ else tooltip(cell,label);
+ txt(svg,x+57,y+29,fixed(v),'middle',{'data-value':''});
  });});
+ const scaleId='correlation-scale';
+ const scale=add(svg.querySelector('defs'),'linearGradient',{id:scaleId,x1:0,x2:0,y1:1,y2:0});
+ [[0,'#8747da'],[.25,'#c87aeb'],[.5,'#fff5f6'],[.75,'#f28dba'],[1,'#ff8a00']].forEach(([offset,color])=>add(scale,'stop',{offset,'stop-color':color}));
+ rect(svg,478,6,12,148,'url(#'+scaleId+')');
+ [[1,'+1'],[.5,'+0,5'],[0,'0'],[-.5,'−0,5'],[-1,'−1']].forEach(([v,label])=>{const y=6+(1-v)*74;line(svg,490,y,495,y);txt(svg,499,y+4,label);});
+ if(choice.pair){
+  const [i,j]=choice.pair.split(':').map(Number);
+  const v=research.correlationScenarios[scenario][view][i][j];
+  const studyPair=i===1||j===1;
+  $('#selection').textContent='Выбрана связь: '+names[i]+' и '+names[j]+', '+fixed(v)+'. '+(studyPair?'Модель B учитывает учёбу. Она выделена в сравнении.':'Модель A описывает связь возраста и нагрузки. Она выделена в сравнении.')+' Коэффициент рассчитан по всем 12 интервью.';
+  if(!studyPair||tag==='B')agePlot.parentElement.classList.add('correlation-linked');
+ }
  }
  const err=panel(sample==='LOO'?'Ошибки LOO':'Остатки на обучении',(grouped?'Средние групп. ':'')+'X — прогноз, Y — факт минус прогноз, баллы',[]);
  const counts=r.flags[2];
@@ -150,14 +178,16 @@ function model(){
  for(let j=5;j<=9;j++)txt(err,px(j),178,j,'middle');
  groupMarkers(err,t=>px(t.pred),t=>py(t.error),'прогноз','ошибка');
  svg=panel('Сравнение моделей',(sample==='LOO'?'Проверка LOO':'Обучение')+', по 12 записей. Выберите строку A или B');
- ['Модель','MAE','MSE','R²'].forEach((x,i)=>txt(svg,75+i*130,22,x,'middle'));
+ ['Модель','MAE','MSE','R²'].forEach((x,i)=>txt(svg,75+i*130,22,x,'middle',{class:'comparison-heading'}));
+ const linkedModel=choice.pair?(choice.pair.includes('1')?'B':'A'):null;
+ if(linkedModel)svg.parentElement.classList.add('correlation-linked');
  rows.forEach((row,i)=>{
  const y=30+49*i;
  const hue=[P.pink,P.purple,P.orange][i];
  rect(svg,8,y,524,44,hue,{opacity:row.model===tag?.32:.11});
  rect(svg,8,y,8,44,hue);
  const bar=rect(svg,8,y,524,44,'transparent');
- if(i)mark(bar,'Открыть модель '+row.model,()=>{S.source=row.model.toLowerCase();render()});
+ if(i)mark(bar,'Открыть модель '+row.model,()=>{S.source=row.model.toLowerCase();render()},false,row.model===linkedModel);
  [row.model,fixed(row.mae),fixed(row.mse),fixed(row.r2)].forEach((x,j)=>txt(svg,75+j*130,y+27,x,'middle'));
  });
 }
@@ -165,11 +195,12 @@ function external(){
  selectResearch('external','Источник',[['student','Student Stress Monitoring'],['osmi','OSMI 2017–2021']]);
  if(choice.external==='student'){
  const d=OVERLOAD_V4.external.student;
- stats([['Интервью',7],['Анкеты Student',750],['ρ прогноза',fixed(d.rho)]]);
- $('#selection').textContent='Учебный контекст, 18–21 год. Сравниваем порядок оценок на разных шкалах. Точность моделей A и B здесь не измеряется.';
+ const selected=d.byAge.find(r=>String(r.age)===choice.externalAge);
+ stats([['Интервью',selected?selected.ownN:7],['Анкеты Student',selected?selected.studentN:750],['ρ прогноза',fixed(d.rho)]]);
+ $('#selection').textContent=(selected?'Возраст '+selected.age+' лет выбран на обоих графиках. ':'Выберите возраст на любом столбце. ')+'Сопоставляем порядок оценок на разных шкалах. ρ рассчитан по всем 750 анкетам.';
  for(const [name,key,max,color] of [['Прогноз по 7 интервью','predictedLoad',10,P.purple],['Средняя перегруженность Student','studentMean',5,P.orange]]){
  const svg=panel(name,'Возраст в годах, шкала '+(max===10?'0–10':'1–5')+' баллов');
- groupedBars(svg,d.ages,[{name,values:d.byAge.map(r=>+r[key].toFixed(2)),color}],max,{labels:true});
+ groupedBars(svg,d.ages,[{name,values:d.byAge.map(r=>+r[key].toFixed(2)),color,action:i=>{const age=String(d.ages[i]);choice.externalAge=choice.externalAge===age?null:age;render()},selection:selected?d.ages.find(age=>String(age)===choice.externalAge):undefined}],max,{labels:true,axis:'Возраст (лет)'});
  }
  summaryPanel('Общие возрасты','Число записей интервью / анкет Student',d.byAge.map(r=>[r.age+(r.age===21?' год':' лет'),r.ownN+' / '+r.studentN]));
  summaryPanel('Ранговое сопоставление','Прогноз по возрасту сопоставлен с каждой из 750 анкет',[
@@ -178,31 +209,41 @@ function external(){
  }
  const d=OVERLOAD_V4.external.osmi;
  filter('year','Год',[['all','Все годы'],...d.rankByYear.map(r=>[r.year,r.year])],S.year,v=>S.year=v);
- const rows=D.osmi.filter(r=>S.year==='all'||String(r.year)===S.year);
- const keys=Object.keys(interference),pairs=rows.filter(r=>keys.slice(0,4).includes(r.interference_treated)&&keys.slice(0,4).includes(r.interference_untreated));
+ const rows=D.osmi.filter(r=>S.year==='all'||String(r.year)===S.year),active=activeRows(rows);
+ const keys=Object.keys(interference),pairKeys=keys.slice(0,4),pairs=rows.filter(r=>pairKeys.includes(r.interference_treated)&&pairKeys.includes(r.interference_untreated)),activePairs=activeRows(pairs);
  const rho=S.year==='all'?.359143247:d.rankByYear.find(r=>String(r.year)===S.year).rho;
- stats([['Анкеты OSMI',count(rows)],['Парные ответы',count(pairs)],['ρ Спирмена',fixed(rho)]]);
- $('#selection').textContent='Год меняет только OSMI. Коэффициент ρ связывает два ответа внутри OSMI. С интервью сопоставляется рабочий контекст.';
+ stats([[S.pick?'Выделено анкет':'Анкеты OSMI',count(active)],['Парные ответы',count(activePairs)],['ρ Спирмена',fixed(rho)]]);
+ $('#selection').textContent=S.pick?'Выделение: '+S.pick.label+'. На графиках выделены соответствующие ответы. ρ рассчитан по всем парам выбранного года.':'Выберите столбец или ячейку, чтобы выделить связанные ответы. ρ связывает два сценария внутри OSMI.';
  const svg=panel('Рабочий контекст интервью','16 записей двух волн',[['Есть',P.green],['Нет',P.purple],['Нет записи',P.gray]]);
  horizontal(svg,['Стресс','Перенос отдыха','Нарушение сна'].map((label,i)=>({label,values:[[9,0,7],[11,0,5],[7,1,8]][i].map((n,j)=>({n,color:[P.green,P.purple,P.gray][j],tip:label+', '+['есть','нет','нет записи'][j]+': '+n}))})),16);
  for(const [key,title,color] of [['interference_untreated','Без лечения',P.orange],['interference_treated','При эффективном лечении',P.purple]]){
  const vals=keys.map(k=>count(rows.filter(r=>r[key]===k)));
- groupedBars(panel(title,'OSMI, частота влияния состояния на работу, анкеты'),keys.map(k=>interference[k]),[{name:title,values:vals,color}],4*Math.ceil(Math.max(...vals)/4),{labels:true});
+ const plot=panel(title,'OSMI, частота влияния состояния на работу, анкеты',selectionLegend(color));
+ groupedBars(plot,keys.map(k=>interference[k]),series(rows,active,key,keys,color,i=>setPick({[key]:keys[i]},title+': '+interference[keys[i]]),title),Math.max(4,4*Math.ceil(Math.max(...vals)/4)),{labels:true,axis:'Количество записей'});
  }
- const mat=panel('Парные ответы OSMI','Строки — при лечении, столбцы — без лечения. Число анкет');
- const data=keys.slice(0,4).map(a=>keys.slice(0,4).map(b=>count(pairs.filter(r=>r.interference_treated===a&&r.interference_untreated===b))));
+ const mat=panel('Парные ответы OSMI','Строки: при лечении. Столбцы: без лечения. Выберите ячейку');
+ const matrix=source=>pairKeys.map(a=>pairKeys.map(b=>count(source.filter(r=>r.interference_treated===a&&r.interference_untreated===b))));
+ const data=matrix(pairs),selected=matrix(activePairs),max=Math.max(1,...data.flat());
+ const heatX=158,heatY=5,cw=93,ch=39;
  data.forEach((row,i)=>{
- txt(mat,104,28+39*i,interference[keys[i]],'end');txt(mat,162+i*101,178,interference[keys[i]],'middle');
- row.forEach((v,j)=>{const x=112+101*j,y=5+39*i;
- const id='osmi-fire-'+i+j,g=add(mat.querySelector('defs'),'linearGradient',{id,x1:0,x2:0,y1:0,y2:1});
- const ratio=v/Math.max(...data.flat());
- [-.05,0,.05].forEach((a,k)=>add(g,'stop',{offset:k/2,'stop-color':heatColor(1+4*Math.max(0,Math.min(1,ratio+a)))}));
- tooltip(rect(mat,x,y,99,37,'url(#'+id+')'),interference[keys[i]]+' / '+interference[keys[j]]+': '+v);
- txt(mat,x+50,y+24,v,'middle')});
+  txt(mat,heatX-7,heatY+i*ch+24,interference[pairKeys[i]],'end');
+  txt(mat,heatX+(i+.5)*cw,178,interference[pairKeys[i]],'middle');
+  row.forEach((v,j)=>{
+   const x=heatX+cw*j,y=heatY+ch*i,n=selected[i][j];
+   const label='При лечении: '+interference[pairKeys[i]]+', без лечения: '+interference[pairKeys[j]]+' — '+v+' анкет';
+   const cell=rect(mat,x,y,cw-2,ch-2,v?heatColor(1+4*v/max):P.gray,{'data-cell':i+j});
+   if(v){mark(cell,label+(S.pick?', выделено '+n:''),()=>setPick({interference_treated:pairKeys[i],interference_untreated:pairKeys[j]},interference[pairKeys[i]]+' при лечении / '+interference[pairKeys[j]]+' без лечения'),!!S.pick&&n===0,!!S.pick&&n===v);cell.setAttribute('aria-pressed',String(!!S.pick&&n===v));}
+   else tooltip(cell,label);
+   txt(mat,x+(cw-2)/2,y+24,S.pick?n+' / '+v:v,'middle',{'data-value':'','pointer-events':'none'});
+  });
  });
+ txt(mat,6,69,'Анкет');
+ rect(mat,8,83,83,12,P.orange);
+ [0,Math.round(max/2),max].forEach((value,i)=>txt(mat,8+i*83/2,112,value,'middle'));
+
 }
 window.studyViews={own:overview,a:model,b:model,compare:external};
-function clearResearch(){Object.assign(choice,initial);S.year=S.wave='all'}
+function clearResearch(){Object.assign(choice,initial);S.year=S.wave='all';S.pick=null;}
 $('#reset').addEventListener('click',clearResearch,true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('.sources').open)clearResearch()},true);
 render();
